@@ -1,0 +1,352 @@
+'use strict';
+
+// Thin Margin Math Application Shell & Hash Router.
+// Coordinates the modular Lecture Engine (lib/engine/) and Assessment Runner (lib/assess/).
+(function (MM) {
+  const byId = MM.byId;
+  const lessons = MM.getAllLessons();
+  let currentView = 'lecture'; // 'lecture' | 'hub' | 'practice' | 'quiz' | 'exam'
+  let currentLessonId = null;
+
+  const cursor = MM.createCursor();
+  let player = null;
+
+  const camera = MM.createCamera({
+    getPlayerEl: () => byId('player'),
+    onSuspend: () => player?.suspendFollow(),
+    isActivelyPlaying: () => currentView === 'lecture' && Boolean(player?.getState().isPlaying),
+    isAutoHideEligible: (compactScreen) => {
+      if (currentView !== 'lecture') return false;
+      const st = player?.getState();
+      if (!st) return false;
+      return st.isPlaying || st.phase === 'transitioning' || (compactScreen && st.mode !== 'ready');
+    },
+  });
+
+  player = MM.createLecturePlayer({
+    audioEl: byId('lecture-audio'),
+    camera,
+    cursor,
+    onComplete: (lessonId) => {
+      MM.progress.markLectureDone(lessonId);
+      updateNavUI();
+    },
+  });
+
+  function setTranscript(open) {
+    camera.guardScroll(260);
+    if (open) toggleFormulaSheet(false);
+    byId('transcript').hidden = !open;
+    byId('transcript-toggle').setAttribute('aria-expanded', String(open));
+    document.body.classList.toggle('transcript-open', open);
+    camera.updateTopbarVisibility();
+  }
+
+  function toggleFormulaSheet(open) {
+    MM.assessRunner.renderFormulaSheet();
+    camera.guardScroll(260);
+    if (open) setTranscript(false);
+    byId('formula-sheet').hidden = !open;
+    document.body.classList.toggle('transcript-open', open);
+    camera.updateTopbarVisibility();
+  }
+  MM.toggleFormulaSheet = toggleFormulaSheet;
+
+  function setShortcuts(open) {
+    byId('shortcuts-dialog').hidden = !open;
+    byId('shortcuts-toggle').setAttribute('aria-expanded', String(open));
+    camera.updateTopbarVisibility();
+  }
+
+  function updateNavUI() {
+    const links = [...byId('lecture-list').querySelectorAll('a')];
+    links.forEach((link, idx) => {
+      const l = lessons[idx];
+      if (!l) return;
+      const isCur = currentView === 'lecture' && currentLessonId === l.id;
+      const isDone = MM.progress.isLectureDone(l.id);
+      if (isCur) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+      link.classList.toggle('is-completed', isDone);
+      const badge = link.querySelector('.menu-status');
+      if (badge) badge.textContent = isDone ? 'Completed' : `§${l.section}`;
+    });
+
+    byId('chapter-dots').innerHTML = lessons.map((l) => {
+      const done = MM.progress.isLectureDone(l.id);
+      const curr = currentView === 'lecture' && currentLessonId === l.id;
+      return `<a href="#lecture/${l.id}" class="chap-dot${done ? ' is-done' : ''}${curr ? ' is-current' : ''}" title="${l.title}" aria-label="${l.title}${done ? ' (completed)' : ''}"><span>${l.section}</span></a>`;
+    }).join('');
+
+    const hubBtn = byId('hub-link');
+    hubBtn.classList.toggle('is-current-tab', currentView !== 'lecture');
+    byId('transcript-toggle').hidden = currentView !== 'lecture';
+  }
+
+  function showLecture(lessonId, scrollTop = false) {
+    const idx = Math.max(0, lessons.findIndex((l) => l.id === lessonId));
+    const cur = lessons[idx];
+    const next = lessons[idx + 1] ?? null;
+
+    MM.assessRunner.stopExamTimer();
+    toggleFormulaSheet(false);
+    currentView = 'lecture';
+    currentLessonId = cur.id;
+
+    byId('lecture-view').hidden = false;
+    byId('assess-view').hidden = true;
+    byId('lecture-menu').open = false;
+
+    const coverPs = byId('cover-practice-link');
+    if (coverPs) coverPs.href = `#practice/${cur.id}`;
+
+    document.title = `${cur.title} · Margin Math`;
+    player.loadLesson(cur, narration[cur.id], next);
+    updateNavUI();
+
+    if (scrollTop) {
+      camera.guardScroll(260);
+      window.scrollTo(0, 0);
+      byId('main').focus({ preventScroll: true });
+    }
+  }
+
+  function showAssessView(viewKind, renderFn, title) {
+    player.unload();
+    setTranscript(false);
+    toggleFormulaSheet(false);
+    byId('lecture-menu').open = false;
+
+    currentView = viewKind;
+    currentLessonId = null;
+
+    byId('lecture-view').hidden = true;
+    const mount = byId('assess-view');
+    mount.hidden = false;
+    document.title = `${title} · Margin Math`;
+
+    renderFn(mount);
+    updateNavUI();
+    camera.reset();
+    camera.guardScroll(260);
+    window.scrollTo(0, 0);
+    byId('main').focus({ preventScroll: true });
+  }
+
+  function route(scrollTop = false) {
+    const raw = (location.hash || '').replace(/^#/, '');
+    if (scrollTop && raw === 'main') return;
+
+    if (raw === 'hub' || raw === 'progress') {
+      showAssessView('hub', (m) => MM.assessRunner.renderHub(m), 'Practice & Progress');
+      return;
+    }
+
+    if (raw.startsWith('practice/')) {
+      const target = raw.slice('practice/'.length);
+      const l = MM.getLesson(target);
+      const title = target === 'review' ? 'Review Missed Skills' : (l ? `${l.shortTitle} Problem Set` : 'Problem Set');
+      showAssessView('practice', (m) => MM.assessRunner.renderProblemSet(m, target), title);
+      return;
+    }
+
+    if (raw.startsWith('quiz/') || raw.startsWith('exam/') || raw === 'final') {
+      const id = raw === 'final' ? 'final' : raw.split('/')[1];
+      const spec = MM.course.assessments.find((a) => a.id === id && !a.planned);
+      if (spec) {
+        showAssessView(spec.kind, (m) => MM.assessRunner.renderAssessment(m, spec), spec.title);
+        return;
+      }
+      showAssessView('hub', (m) => MM.assessRunner.renderHub(m), 'Practice & Progress');
+      return;
+    }
+
+    const lectureId = raw.startsWith('lecture/') ? raw.slice('lecture/'.length) : (raw || lessons[0].id);
+    if (currentView !== 'lecture' || currentLessonId !== lectureId) {
+      showLecture(lectureId, scrollTop);
+    }
+  }
+
+  // Populate Lectures Menu
+  byId('lecture-list').innerHTML = lessons.map((l) => `
+    <li>
+      <a href="#lecture/${l.id}">
+        <span class="menu-index">${l.section}</span>
+        <span class="menu-main">
+          <span class="menu-title">${l.shortTitle}</span>
+          <span class="menu-date">Lecture ${l.lectureNum}</span>
+        </span>
+        <span class="menu-status">§${l.section}</span>
+      </a>
+    </li>
+  `).join('');
+
+  byId('lecture-list').addEventListener('click', (e) => {
+    if (e.target.closest('a')) byId('lecture-menu').open = false;
+  });
+  document.querySelector('.menu-quick-links')?.addEventListener('click', (e) => {
+    if (e.target.closest('a')) byId('lecture-menu').open = false;
+  });
+
+  // Lecture Controls Wiring
+  byId('start-lecture').addEventListener('click', () => player.startClassFrom(0, 0, 'listen'));
+  byId('start-silent').addEventListener('click', () => player.startClassFrom(0, 0, 'silent'));
+  byId('read-lecture').addEventListener('click', () => player.openFullNotes());
+  byId('replay-lecture-btn').addEventListener('click', () => {
+    showLecture(currentLessonId, true);
+    player.startClassFrom(0, 0, 'listen');
+  });
+
+  byId('play-toggle').addEventListener('click', () => {
+    const st = player.getState();
+    if (st.phase === 'you-try' || st.phase === 'checkpoint') player.continueActive();
+    else if (st.phase === 'ended') {
+      const m = st.mode === 'silent' ? 'silent' : 'listen';
+      showLecture(currentLessonId, true);
+      player.startClassFrom(0, 0, m);
+    } else if (st.isPlaying) player.pause();
+    else player.resumeFromReview();
+  });
+
+  byId('rewind').addEventListener('click', () => player.seekRelative(-10000));
+  byId('forward').addEventListener('click', () => player.seekRelative(10000));
+  byId('mode-audio-toggle').addEventListener('click', () => player.toggleAudioSilentMode());
+
+  byId('captions-toggle').addEventListener('click', (e) => {
+    const btn = e.currentTarget;
+    btn.setAttribute('aria-pressed', String(btn.getAttribute('aria-pressed') !== 'true'));
+    player.refreshCaptions();
+  });
+
+  byId('playback-speed').addEventListener('change', (e) => {
+    player.setRate(Number(e.target.value));
+  });
+
+  byId('transcript-toggle').addEventListener('click', () => setTranscript(byId('transcript').hidden));
+  byId('transcript-close').addEventListener('click', () => {
+    setTranscript(false);
+    byId('transcript-toggle').focus({ preventScroll: true });
+  });
+  byId('formula-close').addEventListener('click', () => toggleFormulaSheet(false));
+
+  byId('shortcuts-toggle').addEventListener('click', () => setShortcuts(byId('shortcuts-dialog').hidden));
+  byId('shortcuts-close').addEventListener('click', () => setShortcuts(false));
+  byId('follow-pill').addEventListener('click', () => player.returnToLiveBoard());
+
+  // Segmented timeline scrub drag
+  const tlTrack = byId('timeline-track');
+  const tlTooltip = byId('timeline-tooltip');
+
+  function timelinePointFromClientX(clientX) {
+    const segs = [...tlTrack.querySelectorAll('.tl-segment')];
+    const beats = player.getState().beats;
+    for (let i = 0; i < segs.length; i++) {
+      const rect = segs[i].getBoundingClientRect();
+      if (clientX <= rect.right || i === segs.length - 1) {
+        const frac = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)));
+        const dur = Number(segs[i].dataset.dur);
+        const start = Number(segs[i].dataset.start);
+        return { clipIdx: i, ms: frac * dur, globalMs: start + frac * dur, label: beats[i]?.heading ?? '' };
+      }
+    }
+    return { clipIdx: 0, ms: 0, globalMs: 0, label: '' };
+  }
+
+  let scrubbing = false;
+  let scrubWasPlaying = false;
+  let scrubTarget = null;
+
+  tlTrack.addEventListener('pointerdown', (e) => {
+    scrubbing = true;
+    scrubWasPlaying = player.getState().isPlaying;
+    if (scrubWasPlaying) player.pause();
+    tlTrack.setPointerCapture(e.pointerId);
+    scrubTarget = timelinePointFromClientX(e.clientX);
+    player.previewScrub(scrubTarget.clipIdx, scrubTarget.ms);
+  });
+  tlTrack.addEventListener('pointermove', (e) => {
+    const pt = timelinePointFromClientX(e.clientX);
+    const trackRect = tlTrack.getBoundingClientRect();
+    const relX = Math.max(24, Math.min(trackRect.width - 24, e.clientX - trackRect.left));
+    tlTooltip.hidden = false;
+    tlTooltip.style.left = `${relX}px`;
+    tlTooltip.textContent = `${pt.label} · ${MM.formatClock(pt.globalMs)}`;
+    if (scrubbing) {
+      scrubTarget = pt;
+      player.previewScrub(pt.clipIdx, pt.ms);
+    }
+  });
+  const finishScrub = () => {
+    if (!scrubbing) return;
+    scrubbing = false;
+    tlTooltip.hidden = true;
+    if (scrubTarget) {
+      player.seekTo(scrubTarget.clipIdx, scrubTarget.ms, scrubWasPlaying);
+      scrubTarget = null;
+    }
+  };
+  tlTrack.addEventListener('pointerleave', () => { if (!scrubbing) tlTooltip.hidden = true; });
+  tlTrack.addEventListener('pointerup', finishScrub);
+  tlTrack.addEventListener('lostpointercapture', finishScrub);
+
+  // Keyboard shortcuts
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if (byId('lecture-menu').open) { byId('lecture-menu').open = false; return; }
+      if (!byId('shortcuts-dialog').hidden) { setShortcuts(false); return; }
+      if (!byId('formula-sheet').hidden) { toggleFormulaSheet(false); return; }
+      if (!byId('transcript').hidden) { setTranscript(false); return; }
+    }
+    if (e.target.closest?.('input, textarea, select, [contenteditable]')) return;
+
+    if (e.key === '?' || (e.key === '/' && e.shiftKey)) {
+      e.preventDefault();
+      setShortcuts(byId('shortcuts-dialog').hidden);
+      return;
+    }
+
+    if (currentView !== 'lecture') return;
+    const st = player.getState();
+
+    if (e.key === 't' || e.key === 'T') {
+      e.preventDefault();
+      setTranscript(byId('transcript').hidden);
+      return;
+    }
+    if (e.key === 'c' || e.key === 'C') {
+      if (!st.isGuided) return;
+      e.preventDefault();
+      byId('captions-toggle').click();
+      return;
+    }
+    if (e.key === 'r' || e.key === 'R') {
+      if (!st.isGuided) return;
+      e.preventDefault();
+      player.returnToLiveBoard();
+      return;
+    }
+    if (e.key === ' ' && !e.target.closest?.('button, a, summary')) {
+      if (!st.isGuided) return;
+      e.preventDefault();
+      byId('play-toggle').click();
+      return;
+    }
+    if (e.key === 'ArrowLeft' && st.isGuided) {
+      e.preventDefault();
+      player.seekRelative(-5000);
+      return;
+    }
+    if (e.key === 'ArrowRight' && st.isGuided) {
+      e.preventDefault();
+      player.seekRelative(5000);
+      return;
+    }
+    if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End'].includes(e.key)) {
+      if (!e.target.closest?.('#transcript')) player.suspendFollow();
+    }
+  });
+
+  MM.progress.subscribe(updateNavUI);
+  window.addEventListener('hashchange', () => route(true));
+  route(false);
+})(window.MM);

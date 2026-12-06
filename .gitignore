@@ -1,0 +1,15 @@
+# Source OneNote notebooks (local reference only)
+notes/
+*.one
+*.onetoc2
+
+# Optional local Node tooling for build-time narration generation
+node_modules/
+package-lock.json
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
