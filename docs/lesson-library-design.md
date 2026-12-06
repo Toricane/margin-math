@@ -8,7 +8,7 @@
 
 The Chapter 6 prototype proved the core experience — sunlit whiteboard, Clara neural narration, HeyClicky cursor captions, unit-counted SVG drawings, digestion breaths, and staged `You Try` / `Pause & Think` labs.
 
-However, scaling across the full summer-school notebook in `notes/` (`Ch 2 Trigonometry`, `Ch 3 Factors and Products`, `Ch 4 Roots and Powers`, `Ch 5 Relations and Functions`, `Ch 6 Linear Functions`, `Ch 7 Systems of Equations`, `Ch 8 Arithmetic Sequences and Finance`, and `Review.one`) exposes **six Chapter 6–specific couplings** in the current code:
+However, scaling across the full Foundations of Math & Pre-Calculus 10 curriculum in `notes/` (`Ch 2 Trigonometry`, `Ch 3 Factors and Products`, `Ch 4 Roots and Powers`, `Ch 5 Relations and Functions`, `Ch 6 Linear Functions`, `Ch 7 Systems of Equations`, `Ch 8 Arithmetic Sequences and Finance`, and `Review.one`) exposes **six Chapter 6–specific couplings** in the original prototype:
 
 1. **Fragmented lesson authoring:** One lesson is currently split across 4 global files (`lessons.js`, `lecture-scripts.js`, `board-content.js`, and `math-text.js`), requiring manual string matching across files.
 2. **Hardcoded 5-beat & checkpoint layout:** `app.js` destructures `[b0, b1, b2, b3, b4]` and hardcodes `checkpoints = { 2: pauseCp, 3: practiceCp }`. A Trigonometry or Systems lesson may need 3 beats or 7 beats, with pause points anywhere.

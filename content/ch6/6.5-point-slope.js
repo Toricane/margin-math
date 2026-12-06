@@ -137,9 +137,23 @@ MM.defineLesson({
       ],
       notes: [
         { phrase: 'slope is three quarters', at: 'start', attachTo: 'ps-ex3', label: 'Example 3 · Either point works', math: 'm = \\frac{\\textcolor{#d1435b}{+3}}{\\textcolor{#2356d4}{+4}}' },
-        { phrase: 'Use either point', at: 'start', attachTo: 'ps-ex3', math: 'y + 2 = \\frac{3}{4}(x + 1) \\quad\\text{or}\\quad y - 1 = \\frac{3}{4}(x - 3)', highlight: true },
+        { phrase: 'Use either point', at: 'start', attachTo: 'ps-ex3', math: '\\begin{aligned}y + 2 &= \\frac{3}{4}(x + 1) \\\\ \\text{or}\\quad y - 1 &= \\frac{3}{4}(x - 3)\\end{aligned}', highlight: true },
         { phrase: 'Now use the given points', at: 'start', label: 'Example 4 · From two points A(2, −3) and B(1, 1)', math: 'm = \\frac{\\textcolor{#d1435b}{1 - (-3)}}{\\textcolor{#2356d4}{1 - 2}} = \\frac{4}{-1} = -4' },
         { phrase: 'Using A gives', at: 'start', math: 'y + 3 = -4(x - 2) \\quad\\text{or}\\quad y - 1 = -4(x - 1)', marginNote: 'Different look, exact same line! Expand either one to verify.', highlight: true },
+        {
+          phrase: 'equivalent equation',
+          at: 'end',
+          afterClip: true,
+          youTry: {
+            label: 'You Try (6.5 Ex 3) · Write a slope-point equation from the graph y = g(x)',
+            promptGraphs: [
+              { a: [-2, 2], b: [1, 1], extra: [[4, 0]], bounds: { left: -4, right: 6, bottom: -2, top: 4 }, title: 'Points A(−2, 2), B(1, 1), C(4, 0)' },
+            ],
+            math: '\\begin{aligned}&\\text{Find slope } m \\text{ and write a slope-point} \\\\ &\\text{equation using point } A,\\; B,\\text{ or } C.\\end{aligned}',
+            answerMath: '\\begin{aligned}m = -\\frac{1}{3} \\implies\\; &y - 2 = -\\frac{1}{3}(x + 2) \\\\ \\text{or } &y - 1 = -\\frac{1}{3}(x - 1), \\quad y = -\\frac{1}{3}(x - 4) \\\\ &\\text{(All expand to } y = -\\frac{1}{3}x + \\frac{4}{3}\\text{!)}\\end{aligned}',
+            tip: 'All three points give different-looking equations that expand to the exact same slope-intercept line y = −⅓x + 4/3.',
+          },
+        },
       ],
     },
     {
@@ -164,7 +178,7 @@ MM.defineLesson({
           'Using A(−2, −3): y − (−3) = −1/5(x − (−2)) simplifies to y + 3 = −1/5(x + 2). Or use B(3, −4)!',
         ],
         solution: 'Using either A or B gives an equivalent slope-point equation.',
-        solutionMath: 'y + 3 = -\\frac{1}{5}(x + 2) \\quad\\text{or}\\quad y + 4 = -\\frac{1}{5}(x - 3)',
+        solutionMath: '\\begin{aligned}y + 3 &= -\\frac{1}{5}(x + 2) \\\\ \\text{or}\\quad y + 4 &= -\\frac{1}{5}(x - 3)\\end{aligned}',
         visual: { a: [-2, -3], b: [3, -4], title: 'Line through A(−2, −3) and B(3, −4)' },
       },
     },

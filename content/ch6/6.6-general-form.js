@@ -52,7 +52,7 @@ MM.defineLesson({
       heading: 'Example 2: convert to slope-intercept form',
       roadmapLabel: 'Example 2 · Convert to slope-intercept form',
       spoken:
-        'Start with three x plus four y minus eight equals zero. Move three x and negative eight to the other side. Divide each term by four. The result is y equals negative three quarters x plus two. For your turn, use two x minus four y plus twelve equals zero. Rearrange to get y equals one half x plus three.',
+        'Start with three x plus four y minus eight equals zero. Move three x and negative eight to the other side. Divide each term by four. The result is y equals negative three quarters x plus two. For your turn, use two x minus four y plus twelve equals zero. Pause and try rearranging it yourself.',
       breaths: [['x plus two.', 1650]],
       notes: [
         { phrase: 'Start with three x', at: 'start', label: 'Example 2 · Isolate y', math: '3x + 4y - 8 = 0' },
@@ -164,10 +164,10 @@ MM.defineLesson({
           at: 'end',
           afterClip: true,
           youTry: {
-            label: 'You Try · Through R(−2, −4) with slopes 3/2 (parallel) and −2 (perpendicular)',
-            math: 'R(-2, -4), \\quad m_{\\parallel} = \\frac{3}{2}, \\quad m_{\\perp} = \\frac{1}{2}',
-            answerMath: 'y + 4 = \\frac{3}{2}(x + 2) \\qquad\\text{and}\\qquad y + 4 = \\frac{1}{2}(x + 2)',
-            tip: 'The negative reciprocal of −2 is +1/2.',
+            label: 'You Try · Write equations through R(−2, −4) parallel to (a) and perpendicular to (b)',
+            math: '\\begin{aligned}\\text{a) Parallel to } &y - 3 = \\frac{3}{2}(x + 2) \\\\ \\text{b) Perpendicular to } &y = -2x - 1\\end{aligned}',
+            answerMath: '\\begin{aligned}\\text{a) } &y + 4 = \\frac{3}{2}(x + 2) \\\\ \\text{b) } &y + 4 = \\frac{1}{2}(x + 2)\\end{aligned}',
+            tip: 'Read m = 3/2 directly from part (a); for part (b), take the negative reciprocal of −2, which is +1/2.',
           },
         },
       ],

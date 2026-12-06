@@ -2,7 +2,7 @@
 name: author-math-lesson
 description: >-
   End-to-end runbook for authoring or updating a Margin Math whiteboard lecture
-  from summer-school OneNote pages (scripts, phrase-timed board choreography,
+  from course OneNote pages (scripts, phrase-timed board choreography,
   inline math captions, You Try pause points, Pause & Think labs, Clara TTS
   narration, and live browser QA).
 ---
@@ -19,7 +19,7 @@ Use this skill whenever adding a new lecture from `notes/*.one`, editing an exis
 
 Preserve the teacher's authentic sequence, dates, examples, diagrams, worked solutions, and `You Try` questions:
 
-1. Identify the lesson's `Lecture #`, section number, and 4–6 logical **beats** (typically: Recall/Warm-up → Example 1 → Example 2 → Pause & Predict → Example 3/4 → Practice → Application/Summary). Do not display summer-school dates/times in the UI.
+1. Identify the lesson's `Lecture #`, section number, and 4–6 logical **beats** (typically: Recall/Warm-up → Example 1 → Example 2 → Pause & Predict → Example 3/4 → Practice → Application/Summary). Never display dates, class times, or "summer-school" wording in the UI.
 2. Flag every **sub-example boundary** inside a beat (e.g., Part A → Part B) so you can attach a `1.5–1.85s` mid-clip digestion breath (`breaths`).
 3. Flag every **You Try** problem:
    - If the teacher speaks the `You Try` at the end of the beat, trigger its card when spoken and let `finishClip()` pause on it.

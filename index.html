@@ -16,6 +16,7 @@
   <script src="lib/primitives/registry.js" defer></script>
   <script src="lib/primitives/cartesian.js" defer></script>
   <script src="lib/primitives/vignettes.js" defer></script>
+  <script src="lib/primitives/course-visuals.js" defer></script>
   <script src="lib/author/dsl.js" defer></script>
   <script src="lib/assess/rng.js" defer></script>
   <script src="lib/assess/grader.js" defer></script>
@@ -29,13 +30,37 @@
   <script src="lib/engine/cursor.js" defer></script>
   <script src="lib/engine/timeline.js" defer></script>
 
-  <!-- Narration Word Offsets & Chapter 6 Content Modules -->
+  <!-- Narration Word Offsets & Full Course Content Modules (Chapters 2–8) -->
   <script src="narration.js" defer></script>
+  <script src="content/ch2/2.1-tangent.js" defer></script>
+  <script src="content/ch2/2.4-sine-cosine.js" defer></script>
+  <script src="content/ch2/2.6-solving.js" defer></script>
+  <script src="content/ch2/questions.js" defer></script>
+  <script src="content/ch3/3.1-gcf-common.js" defer></script>
+  <script src="content/ch3/3.5-trinomials.js" defer></script>
+  <script src="content/ch3/3.7-special-factoring.js" defer></script>
+  <script src="content/ch3/questions.js" defer></script>
+  <script src="content/ch4/4.2-radicals.js" defer></script>
+  <script src="content/ch4/4.4-exponents.js" defer></script>
+  <script src="content/ch4/4.6-exponent-laws.js" defer></script>
+  <script src="content/ch4/questions.js" defer></script>
+  <script src="content/ch5/5.1-functions.js" defer></script>
+  <script src="content/ch5/5.3-domain-range.js" defer></script>
+  <script src="content/ch5/5.6-linear-relations.js" defer></script>
+  <script src="content/ch5/questions.js" defer></script>
   <script src="content/ch6/6.1-slope.js" defer></script>
   <script src="content/ch6/6.4-slope-intercept.js" defer></script>
   <script src="content/ch6/6.5-point-slope.js" defer></script>
   <script src="content/ch6/6.6-general-form.js" defer></script>
   <script src="content/ch6/questions.js" defer></script>
+  <script src="content/ch7/7.1-graphing-systems.js" defer></script>
+  <script src="content/ch7/7.4-algebraic-systems.js" defer></script>
+  <script src="content/ch7/7.6-num-solutions.js" defer></script>
+  <script src="content/ch7/questions.js" defer></script>
+  <script src="content/ch8/8.1-sequences.js" defer></script>
+  <script src="content/ch8/8.2-gross-pay.js" defer></script>
+  <script src="content/ch8/8.3-net-pay.js" defer></script>
+  <script src="content/ch8/questions.js" defer></script>
   <script src="content/course.js" defer></script>
 
   <!-- App Shell & Router -->
@@ -46,15 +71,15 @@
 
   <header class="topbar">
     <div class="topbar-inner">
-      <a class="brand" href="#slope" aria-label="Margin Math home">
+      <a class="brand" href="#hub" aria-label="Margin Math Course Hub">
         <span class="brand-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24"><path d="M5 18V5M5 18h14M7.5 14.5l4-4 3 2.5 4.5-6"/></svg>
         </span>
         <span class="brand-wordmark">Margin Math</span>
       </a>
 
-      <div class="chapter-rail" aria-label="Chapter 6 lectures">
-        <span class="chapter-rail-label">Ch. 6</span>
+      <div class="chapter-rail" aria-label="Chapter lectures">
+        <span class="chapter-rail-label" id="chapter-rail-label">Ch. 2</span>
         <div id="chapter-dots" class="chapter-dots"></div>
       </div>
 
@@ -69,14 +94,13 @@
             <span>Lectures</span>
             <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
           </summary>
-          <nav aria-label="Chapter 6 lectures and assessments">
-            <p class="menu-eyebrow">Foundations &amp; Pre-Calculus 10 · Ch. 6</p>
+          <nav aria-label="Course lectures and assessments">
+            <p class="menu-eyebrow">Foundations &amp; Pre-Calculus 10</p>
             <ol id="lecture-list"></ol>
             <div class="menu-divider"></div>
             <div class="menu-quick-links">
               <a href="#hub">Course Hub &amp; Progress</a>
-              <a href="#quiz/ch6">Unit 6 Quiz</a>
-              <a href="#exam/ch6-mastery">Ch. 6 Mastery Exam</a>
+              <a href="#final">Cumulative Final Exam</a>
             </div>
           </nav>
         </details>

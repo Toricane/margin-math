@@ -188,8 +188,10 @@ try {
       result[lesson.id].push({ src: `audio/${name}.mp3`, hash, words });
       generatedCount++;
       console.log(`Generated ${name}.mp3 — ${words.length} words (${Math.round(bytes / 1024)} KB)`);
-      await sleep(300);
+      await sleep(250);
     }
+    // Checkpoint narration.js after each lesson so completed clips are always cached
+    await writeFile(path.join(ROOT, 'narration.js'), `const narration = ${JSON.stringify({ ...existing, ...result })};\n`, 'utf8');
   }
 } finally {
   resetClient();

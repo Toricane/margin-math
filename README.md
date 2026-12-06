@@ -1,6 +1,6 @@
 # Margin Math
 
-**Margin Math** turns real Foundations of Math & Pre-Calculus 10 summer-school OneNote lessons into **self-paced whiteboard classes you can sit through and learn from for the first time**.
+**Margin Math** turns Foundations of Math & Pre-Calculus 10 lessons into **self-paced whiteboard classes you can sit through and learn from for the first time**.
 
 Instead of dumping a wall of completed notes, each lecture starts on a calm, sunlit dot-grid whiteboard with a teacher's voice. Headings, LaTeX equations, diagrams, unit-counted rise/run triangles, and custom visual stories (like Bob's slope walk and Yvonne's cycling trip) appear right when they are explained, guided by a **HeyClicky-style cursor with attached live word-highlighted captions**. Every **You Try** and **Pause & Think** checkpoint pauses playback so students have genuine time to predict, drag points on a grid, or work through the original notebook problems before continuing.
 
@@ -31,18 +31,19 @@ Instead of dumping a wall of completed notes, each lecture starts on a calm, sun
 
 ---
 
-## Current curriculum coverage
+## Curriculum coverage (Chapters 2–8 · 22 Whiteboard Lectures)
 
-Chapter 6 (**Linear Functions**), reconstructed faithfully from `notes/Ch 6 Linear Functions.one`:
+All 7 units of **Foundations of Math & Pre-Calculus 10** are live with interactive visuals, Clara neural narration (`audio/`, 84 bundled MP3s), dynamic topic problem sets (60 backwards-constructed templates), 7 Unit Quizzes, 3 Grouped Unit Exams, and a 28-question Cumulative Final Exam:
 
-| Lecture | Section | Highlights |
+| Unit | Lectures | Interactive Visuals & Highlights |
 | :--- | :--- | :--- |
-| **Lecture 1 · Slope of a line** | `6.1` | Unit-counted rise/run diagrams, Bob's 4-slope animated walk, inline 4-slope discovery lab, graph vs. coordinate formula, Yvonne's Trans Canada Trail cycling graph with interactive ride slider |
-| **Lecture 2 · Slope-intercept form** | `6.4` | Parallel & perpendicular mini-showcase, `y = mx + b` substitution, graphing from `(0, b)`, interactive `b`-slider mission lab, reading equations from graphs |
-| **Lecture 3 · Slope-point form** | `6.5` | Anchor-point graphing, interactive pivot lab with live two-anchor equation comparator, writing equivalent equations from two points |
-| **Lecture 4 · General form** | `6.6` | Clearing fractions into `Ax + By + C = 0`, 4-step interactive algebraic isolation stepper, graphing via intercepts with live `C`-slider, parallel & perpendicular applications |
-
-Additional summer-school notebooks stored in `notes/` (`Ch 2 Trigonometry` through `Ch 8 Arithmetic Sequences and Finance`, plus `Review.one`) are planned next — see [`docs/lesson-library-design.md`](docs/lesson-library-design.md) for the generalization architecture.
+| **Ch. 2 · Trigonometry** | `2.1–2.2` Tangent · `2.4–2.5` Sine & Cosine · `2.6–2.7` Solving Triangles | Interactive right-triangle explorer (`right-triangle`), SOH-CAH-TOA, Pythagoras, angles of elevation, linked two-triangle bridge problems |
+| **Ch. 3 · Factors & Products** | `3.1–3.3` Prime Factors & GCF · `3.5–3.6` Trinomials · `3.7–3.8` Special Factoring | Prime factor trees (`factor-tree`), 2×2 & 2×3 algebra area models (`area-model`), decomposition stepper, Difference of Squares & PST, commutative factored-polynomial grader |
+| **Ch. 4 · Roots & Powers** | `4.2–4.3` Irrational Numbers & Radicals · `4.4–4.5` Fractional & Negative Exponents · `4.6` Exponent Laws | Radical number line (`number-line`), mixed ↔ entire radicals, root-first mental evaluation, positive-exponent simplification grader |
+| **Ch. 5 · Relations & Functions** | `5.1–5.2` Functions & Notation · `5.3 & 5.5` Graphs, Domain & Range · `5.6–5.7` Linear Relations | Interactive arrow/mapping diagram (`mapping-diagram`), story & domain/range graphs (`story-graph`), Vertical Line Test, rate of change |
+| **Ch. 6 · Linear Functions** | `6.1` Slope · `6.4` Slope-Intercept · `6.5` Slope-Point · `6.6` General Form | Unit-counted rise/run Cartesian plane (`cartesian`), Bob's slope walk, Yvonne's cycling graph, interactive `graph-plot` answer grading |
+| **Ch. 7 · Systems of Equations** | `7.1–7.2` Graphing Systems · `7.4–7.5` Substitution & Elimination · `7.6` Number of Solutions | Two-line intersection / parallel / coincident graphs (`system-graph`), scaling & elimination stepper, ordered-pair grader |
+| **Ch. 8 · Sequences & Finance** | `8.1` Arithmetic Sequences · `8.2` Gross Pay · `8.3` Deductions & Net Pay | Interactive `+d` sequence hop explorer (`sequence-hops`), gross-to-net pay breakdown bars (`pay-breakdown`), overtime/commission/salary/CPP/EI/tax calculations |
 
 ---
 
@@ -74,7 +75,7 @@ Additional summer-school notebooks stored in `notes/` (`Ch 2 Trigonometry` throu
 | `audio/` | 20 bundled static MP3 narration clips generated with `en-CA-ClaraNeural` |
 | `vendor/katex/` | Offline KaTeX runtime, stylesheet, and math fonts |
 | `build-narration.mjs` | Build-time-only hash-cached narration generator & cue validator (`en-CA-ClaraNeural`, −8% rate via `msedge-tts`) |
-| `notes/` | Original summer-school OneNote `.one` source notebooks |
+| `notes/` | Local source `.one` notebooks (ignored by git) |
 
 ---
 

@@ -16,7 +16,7 @@ MM.defineLesson({
       heading: 'Recall: parallel and perpendicular lines',
       roadmapLabel: 'Warm-up · Parallel, perpendicular & y = mx + b',
       spoken:
-        'Recall the July twenty fifth warm up. Parallel lines have the same slope. Perpendicular lines meet at a right angle. For example, three fifths and negative five thirds are negative reciprocals. Now write y equals m x plus b. Here m is the slope, and b is the y intercept.',
+        'Recall our parallel and perpendicular slopes warm up. Parallel lines have the same slope. Perpendicular lines meet at a right angle. For example, three fifths and negative five thirds are negative reciprocals. Now write y equals m x plus b. Here m is the slope, and b is the y intercept.',
       breaths: [['negative reciprocals.', 1650]],
       notes: [
         {

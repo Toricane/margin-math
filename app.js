@@ -7,6 +7,7 @@
   const lessons = MM.getAllLessons();
   let currentView = 'lecture'; // 'lecture' | 'hub' | 'practice' | 'quiz' | 'exam'
   let currentLessonId = null;
+  let currentUnitId = 'ch2';
 
   const cursor = MM.createCursor();
   let player = null;
@@ -58,10 +59,23 @@
     camera.updateTopbarVisibility();
   }
 
+  function getUnitForLesson(lesson) {
+    return MM.course?.units?.find((u) => u.id === lesson?.unit) ?? MM.course?.units?.[0] ?? null;
+  }
+
   function updateNavUI() {
-    const links = [...byId('lecture-list').querySelectorAll('a')];
-    links.forEach((link, idx) => {
-      const l = lessons[idx];
+    const activeLesson = lessons.find((l) => l.id === currentLessonId) ?? null;
+    const activeUnit = activeLesson
+      ? getUnitForLesson(activeLesson)
+      : (MM.course?.units?.find((u) => u.id === currentUnitId) ?? MM.course?.units?.[0] ?? null);
+    const unitLessons = activeUnit
+      ? activeUnit.lessons.map((id) => MM.getLesson(id)).filter(Boolean)
+      : lessons;
+
+    const links = [...byId('lecture-list').querySelectorAll('a[data-lesson-id]')];
+    links.forEach((link) => {
+      const id = link.dataset.lessonId;
+      const l = MM.getLesson(id);
       if (!l) return;
       const isCur = currentView === 'lecture' && currentLessonId === l.id;
       const isDone = MM.progress.isLectureDone(l.id);
@@ -72,10 +86,13 @@
       if (badge) badge.textContent = isDone ? 'Completed' : `§${l.section}`;
     });
 
-    byId('chapter-dots').innerHTML = lessons.map((l) => {
+    const railLabel = byId('chapter-rail-label');
+    if (railLabel && activeUnit) railLabel.textContent = activeUnit.shortLabel;
+
+    byId('chapter-dots').innerHTML = unitLessons.map((l) => {
       const done = MM.progress.isLectureDone(l.id);
       const curr = currentView === 'lecture' && currentLessonId === l.id;
-      return `<a href="#lecture/${l.id}" class="chap-dot${done ? ' is-done' : ''}${curr ? ' is-current' : ''}" title="${l.title}" aria-label="${l.title}${done ? ' (completed)' : ''}"><span>${l.section}</span></a>`;
+      return `<a href="#lecture/${l.id}" class="chap-dot${done ? ' is-done' : ''}${curr ? ' is-current' : ''}" title="${MM.escapeHtml(l.title)}" aria-label="${MM.escapeHtml(l.title)}${done ? ' (completed)' : ''}"><span>${l.section}</span></a>`;
     }).join('');
 
     const hubBtn = byId('hub-link');
@@ -92,6 +109,7 @@
     toggleFormulaSheet(false);
     currentView = 'lecture';
     currentLessonId = cur.id;
+    currentUnitId = cur.unit ?? currentUnitId;
 
     byId('lecture-view').hidden = false;
     byId('assess-view').hidden = true;
@@ -101,8 +119,8 @@
     if (coverPs) coverPs.href = `#practice/${cur.id}`;
 
     document.title = `${cur.title} · Margin Math`;
-    player.loadLesson(cur, narration[cur.id], next);
     updateNavUI();
+    player.loadLesson(cur, narration[cur.id], next);
 
     if (scrollTop) {
       camera.guardScroll(260);
@@ -137,14 +155,15 @@
     const raw = (location.hash || '').replace(/^#/, '');
     if (scrollTop && raw === 'main') return;
 
-    if (raw === 'hub' || raw === 'progress') {
-      showAssessView('hub', (m) => MM.assessRunner.renderHub(m), 'Practice & Progress');
+    if (!raw || raw === 'hub' || raw === 'progress') {
+      showAssessView('hub', (m) => MM.assessRunner.renderHub(m), 'Course Hub & Progress');
       return;
     }
 
     if (raw.startsWith('practice/')) {
       const target = raw.slice('practice/'.length);
       const l = MM.getLesson(target);
+      if (l?.unit) currentUnitId = l.unit;
       const title = target === 'review' ? 'Review Missed Skills' : (l ? `${l.shortTitle} Problem Set` : 'Problem Set');
       showAssessView('practice', (m) => MM.assessRunner.renderProblemSet(m, target), title);
       return;
@@ -152,6 +171,7 @@
 
     if (raw.startsWith('quiz/') || raw.startsWith('exam/') || raw === 'final') {
       const id = raw === 'final' ? 'final' : raw.split('/')[1];
+      if (id.startsWith('ch')) currentUnitId = id;
       const spec = MM.course.assessments.find((a) => a.id === id && !a.planned);
       if (spec) {
         showAssessView(spec.kind, (m) => MM.assessRunner.renderAssessment(m, spec), spec.title);
@@ -167,17 +187,31 @@
     }
   }
 
-  // Populate Lectures Menu
-  byId('lecture-list').innerHTML = lessons.map((l) => `
-    <li>
-      <a href="#lecture/${l.id}">
-        <span class="menu-index">${l.section}</span>
-        <span class="menu-main">
-          <span class="menu-title">${l.shortTitle}</span>
-          <span class="menu-date">Lecture ${l.lectureNum}</span>
-        </span>
-        <span class="menu-status">§${l.section}</span>
-      </a>
+  // Populate Lectures Menu grouped by Chapter
+  const units = MM.course?.units ?? [];
+  byId('lecture-list').innerHTML = units.filter((u) => u.available && u.lessons.length).map((u) => `
+    <li class="menu-chapter-group">
+      <div class="menu-chapter-head">
+        <span>${u.shortLabel} · ${u.title}</span>
+        <a class="menu-quiz-mini" href="#quiz/${u.id}">Quiz →</a>
+      </div>
+      <ol class="menu-sublist">
+        ${u.lessons.map((id) => {
+          const l = MM.getLesson(id);
+          if (!l) return '';
+          return `
+            <li>
+              <a href="#lecture/${l.id}" data-lesson-id="${l.id}">
+                <span class="menu-index">${l.section}</span>
+                <span class="menu-main">
+                  <span class="menu-title">${l.shortTitle}</span>
+                  <span class="menu-date">Lecture ${l.lectureNum}</span>
+                </span>
+                <span class="menu-status">§${l.section}</span>
+              </a>
+            </li>`;
+        }).join('')}
+      </ol>
     </li>
   `).join('');
 

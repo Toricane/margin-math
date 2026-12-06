@@ -688,4 +688,126 @@
       };
     },
   });
+
+  // ── Ch. 6 Extra Questions Additions (Bank Model, Parallelogram Test, Non-Integer b) ──
+
+  MM.defineQuestionTemplate({
+    id: 'ch6.si.word-model',
+    unit: 'ch6',
+    lesson: 'slope-intercept',
+    section: '6.4',
+    skill: 'ch6.si.word-model',
+    skillLabel: 'Model savings word problem (y = mx + b)',
+    generate(rng) {
+      const start = rng.pick([30, 40, 50, 60, 75, 80]);
+      const perWeek = rng.pick([12, 15, 20, 25]);
+      const weeks = rng.int(10, 24);
+      const target = start + perWeek * weeks;
+      return {
+        prompt: `Mason opens a bank account with $${start} and saves $${perWeek} every week (A = ${perWeek}w + ${start}). After how many weeks will his balance reach $${target}?`,
+        given: `A = ${perWeek}w + ${start}, \\qquad A = ${target}`,
+        label: 'Number of weeks (w)',
+        placeholder: 'e.g. 21',
+        chips: [],
+        grader: {
+          type: 'numeric',
+          expected: weeks,
+          correctMsg: `Spot on! ${perWeek}w + ${start} = ${target} → ${perWeek}w = ${target - start} → w = ${weeks} weeks.`,
+        },
+        hints: [
+          `Set ${perWeek}w + ${start} = ${target}.`,
+          `Subtract $${start} to get ${perWeek}w = ${target - start}, then divide by ${perWeek}.`,
+        ],
+        solution: 'Subtract the initial balance (y-intercept) and divide by the weekly rate (slope).',
+        solutionMath: `${target} = ${perWeek}w + ${start} \\implies ${target - start} = ${perWeek}w \\implies w = ${weeks}\\text{ weeks}`,
+      };
+    },
+  });
+
+  MM.defineQuestionTemplate({
+    id: 'ch6.pp.parallelogram',
+    unit: 'ch6',
+    lesson: 'general-form',
+    section: '6.2',
+    skill: 'ch6.pp.parallelogram',
+    skillLabel: 'Test parallelogram using opposite-side slopes',
+    generate(rng) {
+      const isPara = rng.next() < 0.5;
+      const sx = rng.int(-3, 0);
+      const sy = rng.int(2, 5);
+      const dx1 = rng.pick([3, 4, 5]);
+      const dy1 = rng.pick([-2, -1, 1, 2]);
+      const dx2 = rng.pick([-2, -1, 1, 2]);
+      const dy2 = rng.pick([-4, -3]);
+      const S = [sx, sy];
+      const T = [sx + dx1, sy + dy1];
+      const V = [sx + dx2, sy + dy2];
+      const U = isPara ? [T[0] + dx2, T[1] + dy2] : [T[0] + dx2, T[1] + dy2 + rng.pick([-1, 1])];
+      const mST = MM.simplifyFractionLatex(T[1] - S[1], T[0] - S[0]);
+      const mVU = MM.simplifyFractionLatex(U[1] - V[1], U[0] - V[0]);
+      return {
+        prompt: `Quadrilateral STUV has vertices S${MM.formatCoord(S)}, T${MM.formatCoord(T)}, U${MM.formatCoord(U)}, and V${MM.formatCoord(V)}. Compare the slopes of opposite sides ST and VU (and SV and TU): is STUV a parallelogram?`,
+        options: [
+          { id: 'yes', label: 'Yes — both pairs of opposite sides are parallel (equal slopes)' },
+          { id: 'no', label: 'No — opposite sides do not have equal slopes' },
+        ],
+        grader: {
+          type: 'multiple-choice',
+          expected: isPara ? 'yes' : 'no',
+          correctMsg: isPara
+            ? 'Correct! Both pairs of opposite sides share identical slopes, so STUV is a parallelogram.'
+            : 'Correct! Opposite sides ST and VU have different slopes, so STUV is not a parallelogram.',
+        },
+        hints: [
+          'A parallelogram requires BOTH pairs of opposite sides to be parallel (equal slopes).',
+          `Compute m_ST = (y_T − y_S)/(x_T − x_S) and compare with m_VU = (y_U − y_V)/(x_U − x_V).`,
+        ],
+        solution: isPara ? 'Opposite sides have matching slopes.' : 'Opposite sides ST and VU do not share the same slope.',
+        solutionMath: `m_{ST} = ${mST}, \\qquad m_{VU} = ${mVU}`,
+      };
+    },
+  });
+
+  MM.defineQuestionTemplate({
+    id: 'ch6.ps.from-graph-frac-b',
+    unit: 'ch6',
+    lesson: 'point-slope',
+    section: '6.5',
+    skill: 'ch6.ps.from-graph-frac-b',
+    skillLabel: 'Write slope-point equation (non-integer y-intercept)',
+    generate(rng) {
+      const pairs = [
+        { a: [-1, -2], b: [2, 0] },
+        { a: [-3, 2], b: [2, -1] },
+        { a: [-2, -1], b: [3, 2] },
+        { a: [-1, 3], b: [3, 0] },
+        { a: [-2, 2], b: [1, 1] },
+      ];
+      const p = rng.pick(pairs);
+      const rise = p.b[1] - p.a[1];
+      const run = p.b[0] - p.a[0];
+      const mTex = MM.simplifyFractionLatex(rise, run);
+      const mPlain = `${rise}/${run}`;
+      return {
+        prompt: `Write an equation in slope-point form for the graphed line passing through ${MM.formatCoord(p.a)} and ${MM.formatCoord(p.b)} (notice the y-intercept is not a clean integer!).`,
+        promptVisual: { a: p.a, b: p.b, hideRiseRun: true, bounds: { left: -5, right: 5, bottom: -4, top: 4 }, title: 'Line with non-integer y-intercept' },
+        label: 'Slope-point equation',
+        placeholder: 'e.g. y + 2 = 2/3(x + 1)',
+        chips: ['y', 'x', '−', '+', '/', '(', ')'],
+        grader: {
+          type: 'linear-equation',
+          expected: `y - (${p.a[1]}) = (${mPlain})*(x - (${p.a[0]}))`,
+          form: 'point-slope',
+          correctMsg: `Spot on! Slope is ${MM.simplifyFractionPlain(rise, run)} and either plotted point works as anchor.`,
+        },
+        hints: [
+          `Count rise (${MM.formatSigned(rise)}) and run (+${run}) between the two marked lattice points.`,
+          `Substitute m = ${MM.simplifyFractionPlain(rise, run)} and either ${MM.formatCoord(p.a)} or ${MM.formatCoord(p.b)} into y − y₁ = m(x − x₁).`,
+        ],
+        solution: 'Read two clean lattice points from the graph, compute m, and plug into slope-point form.',
+        solutionMath: `m = ${mTex} \\implies ${fmtYShift(p.a[1])} = ${mTex}${fmtParenShift(p.a[0])}`,
+        solutionVisual: { a: p.a, b: p.b, bounds: { left: -5, right: 5, bottom: -4, top: 4 }, title: 'Rise & run verified' },
+      };
+    },
+  });
 })(window.MM);
