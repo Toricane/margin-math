@@ -185,10 +185,11 @@
   MM.defineQuestionTemplate({
     id: 'ch7.sys.word',
     unit: 'ch7',
-    lesson: 'ch7-num-solutions',
+    lesson: 'ch7-graphing-systems',
     section: '7.1',
+    tier: 'applied',
     skill: 'ch7.sys.word',
-    skillLabel: 'Solve a two-variable word problem',
+    skillLabel: 'Perimeter & dimension system word problem',
     generate(rng) {
       const w = rng.int(4, 12);
       const diff = rng.int(2, 6);
@@ -203,6 +204,144 @@
         hints: [`Set up 2l + 2w = ${perim} and l = w + ${diff}.`, `Substitute l = w + ${diff} to get 4w + ${2 * diff} = ${perim}.`],
         solution: 'Substitute l = w + diff into the perimeter equation.',
         solutionMath: `2(w + ${diff}) + 2w = ${perim} \\implies 4w = ${perim - 2 * diff} \\implies w = ${w},\\; l = ${l}\\text{ cm}`,
+      };
+    },
+  });
+
+  // ── Applied Word Problems & Multi-Step Challenges (Ch 7) ──────────────────
+
+  MM.defineQuestionTemplate({
+    id: 'ch7.sys.tickets-word',
+    unit: 'ch7',
+    lesson: 'ch7-algebraic-systems',
+    section: '7.4',
+    tier: 'applied',
+    skill: 'ch7.sys.tickets-word',
+    skillLabel: 'Tickets / yards value + count system word problem',
+    generate(rng) {
+      // Exact Aquarium / Vancouver Art Gallery / Charlie Brown Lawn-Mowing pattern!
+      const scenario = rng.pick([
+        { item1: 'student tickets', item2: 'adult tickets', p1: 5, p2: 9, ctx: 'An aquarium sold', noun: 'tickets' },
+        { item1: 'child tickets', item2: 'adult tickets', p1: 11, p2: 18, ctx: 'An art gallery sold', noun: 'tickets' },
+        { item1: 'small yards', item2: 'big yards', p1: 20, p2: 35, ctx: 'A lawn-care service mowed', noun: 'yards' },
+      ]);
+      const n1 = rng.int(8, 22);
+      const n2 = rng.int(5, 16);
+      const totalItems = n1 + n2;
+      const totalMoney = scenario.p1 * n1 + scenario.p2 * n2;
+      return {
+        prompt: `${scenario.ctx} ${totalItems} ${scenario.noun} in total and collected $${totalMoney}. The price is $${scenario.p1} for ${scenario.item1} (x) and $${scenario.p2} for ${scenario.item2} (y). Set up a linear system and find how many ${scenario.item2} (y) were sold.`,
+        label: `Number of ${scenario.item2} (y)`,
+        placeholder: `e.g. ${n2}`,
+        chips: [],
+        grader: {
+          type: 'numeric',
+          expected: n2,
+          correctMsg: `Spot on! x = ${n1} ${scenario.item1} and y = ${n2} ${scenario.item2} ($${scenario.p1}(${n1}) + $${scenario.p2}(${n2}) = $${totalMoney} ✓).`,
+        },
+        hints: [
+          `System: x + y = ${totalItems} and ${scenario.p1}x + ${scenario.p2}y = ${totalMoney}.`,
+          `Substitute x = ${totalItems} − y into the money equation: ${scenario.p1}(${totalItems} − y) + ${scenario.p2}y = ${totalMoney}, giving ${scenario.p2 - scenario.p1}y = ${totalMoney - scenario.p1 * totalItems}.`,
+        ],
+        solution: 'Write count and value equations, isolate x = total − y, and substitute to solve for y.',
+        solutionMath: `\\begin{aligned}x + y &= ${totalItems},\\quad ${scenario.p1}x + ${scenario.p2}y = ${totalMoney} \\\\ ${scenario.p1}(${totalItems} - y) + ${scenario.p2}y &= ${totalMoney} \\implies ${scenario.p2 - scenario.p1}y = ${totalMoney - scenario.p1 * totalItems} \\\\ y &= ${n2}\\;(${scenario.item2})\\end{aligned}`,
+      };
+    },
+  });
+
+  MM.defineQuestionTemplate({
+    id: 'ch7.sys.mixture-word',
+    unit: 'ch7',
+    lesson: 'ch7-num-solutions',
+    section: '7.5',
+    tier: 'applied',
+    skill: 'ch7.sys.mixture-word',
+    skillLabel: 'Area / percentage mixture system word problem',
+    generate(rng) {
+      // Exact Ch 7 Review p. 6-7 pattern: Stained Glass Design or Sofia's Blanket
+      if (rng.int(0, 1) === 0) {
+        const ySq = rng.int(15, 40);
+        const rTri = rng.int(20, 60);
+        const totalShapes = ySq + rTri;
+        const totalArea = 25 * ySq + 12.5 * rTri;
+        return {
+          prompt: `A stained glass window uses ${totalShapes} shapes in total: yellow squares (each 25 cm²) and red triangles (each 12.5 cm²), covering a total area of ${totalArea} cm². How many yellow squares were used?`,
+          label: 'Yellow squares',
+          placeholder: 'e.g. 30',
+          chips: [],
+          grader: {
+            type: 'numeric',
+            expected: ySq,
+            correctMsg: `Spot on! ${ySq} yellow squares and ${rTri} red triangles (25(${ySq}) + 12.5(${rTri}) = ${totalArea} cm² ✓).`,
+          },
+          hints: [
+            `System: y + r = ${totalShapes} and 25y + 12.5r = ${totalArea}.`,
+            `Substitute r = ${totalShapes} − y: 25y + 12.5(${totalShapes} − y) = ${totalArea} → 12.5y = ${totalArea - 12.5 * totalShapes}.`,
+          ],
+          solution: 'Substitute r = total − y into the total-area equation and solve for y.',
+          solutionMath: `\\begin{aligned}25y + 12.5(${totalShapes} - y) &= ${totalArea} \\\\ 12.5y &= ${totalArea - 12.5 * totalShapes} \\implies y = ${ySq}\\text{ squares}\\end{aligned}`,
+        };
+      }
+      // Sofia's blanket percentage system (40% of t + 60% of s = blue)
+      const t = rng.pick([25, 30, 35, 40, 45, 50]);
+      const s = rng.pick([60, 75, 85, 95, 105, 115]);
+      const tot = t + s;
+      const blue = Math.round(0.4 * t + 0.6 * s);
+      return {
+        prompt: `A quilt design contains ${tot} shapes (triangles t and squares s). Exactly ${blue} of the shapes are blue: 40% of the triangles and 60% of the squares are blue. How many squares (s) are in the design?`,
+        label: 'Number of squares (s)',
+        placeholder: 'e.g. 115',
+        chips: [],
+        grader: {
+          type: 'numeric',
+          expected: s,
+          correctMsg: `Spot on! s = ${s} squares and t = ${t} triangles (0.4(${t}) + 0.6(${s}) = ${blue} blue ✓).`,
+        },
+        hints: [
+          `System: t + s = ${tot} and 0.4t + 0.6s = ${blue}.`,
+          `Substitute t = ${tot} − s → 0.4(${tot} − s) + 0.6s = ${blue} → 0.2s = ${(blue - 0.4 * tot).toFixed(1)}.`,
+        ],
+        solution: 'Convert percentages to decimals, substitute t = total − s, and solve for s.',
+        solutionMath: `\\begin{aligned}0.4(${tot} - s) + 0.6s &= ${blue} \\\\ 0.2s &= ${(blue - 0.4 * tot).toFixed(1)} \\implies s = ${s}\\text{ squares}\\end{aligned}`,
+      };
+    },
+  });
+
+  MM.defineQuestionTemplate({
+    id: 'ch7.sys.frac-elim',
+    unit: 'ch7',
+    lesson: 'ch7-algebraic-systems',
+    section: '7.5',
+    tier: 'challenge',
+    skill: 'ch7.sys.frac-elim',
+    skillLabel: 'Solve fractional-coefficient system (clear denominators)',
+    generate(rng) {
+      // Exact 7.5 You Try 2 style: (3/4)x - y = c1 and (1/2)x + (1/4)y = c2 with clean integer (x, y)
+      const x = rng.pick([4, 8, -4, 12]);
+      const y = rng.pick([-4, 2, 4, 6, -2]);
+      const c1 = (3 * x) / 4 - y;
+      const c2 = x / 2 + y / 4;
+      // Multiply Eq1 by 4 -> 3x - 4y = 4*c1; Eq2 by 4 -> 2x + y = 4*c2
+      const rhs1 = Math.round(4 * c1);
+      const rhs2 = Math.round(4 * c2);
+      const c2Tex = Number.isInteger(c2) ? String(c2) : `\\frac{${Math.round(c2 * 2)}}{2}`;
+      return {
+        prompt: 'Clear the fractions in both equations first, then solve the system for (x, y) by elimination.',
+        given: `\\begin{cases} \\frac{3}{4}x - y = ${c1} \\\\ \\frac{1}{2}x + \\frac{1}{4}y = ${c2Tex} \\end{cases}`,
+        label: 'Solution (x, y)',
+        placeholder: 'e.g. (8, 4)',
+        chips: ['(', ')', ',', '−'],
+        grader: {
+          type: 'ordered-pair',
+          expected: [x, y],
+          correctMsg: `Spot on! Clearing fourths gives 3x − 4y = ${rhs1} and 2x + y = ${rhs2} → (${x}, ${y}).`,
+        },
+        hints: [
+          `Multiply BOTH equations by 4 to eliminate every denominator: 3x − 4y = ${rhs1} and 2x + y = ${rhs2}.`,
+          `Now scale the second equation ×4 (8x + 4y = ${4 * rhs2}) and ADD to cancel y: 11x = ${rhs1 + 4 * rhs2}!`,
+        ],
+        solution: 'Multiply both equations by 4 to clear denominators, then scale and add to eliminate y.',
+        solutionMath: `\\begin{aligned}3x - 4y &= ${rhs1}, \\quad 8x + 4y = ${4 * rhs2} \\\\ 11x &= ${rhs1 + 4 * rhs2} \\implies x = ${x},\\; y = ${y}\\end{aligned}`,
       };
     },
   });

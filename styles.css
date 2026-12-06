@@ -2065,6 +2065,46 @@ kbd {
 .key-amber::before { background: var(--amber); }
 .key-emerald::before { background: var(--emerald); }
 
+.pset-tier-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  margin-bottom: 18px;
+}
+.pset-tier-label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.tier-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 750;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.tier-pill.is-core {
+  background: var(--run-soft);
+  color: var(--run);
+  border: 1px solid #cad8fb;
+}
+.tier-pill.is-applied {
+  background: var(--amber-soft);
+  color: var(--amber);
+  border: 1px solid var(--amber-border);
+}
+.tier-pill.is-challenge {
+  background: var(--rise-soft);
+  color: var(--rise);
+  border: 1px solid #f4c6ce;
+}
+
 .hub-lesson-grid,
 .hub-assess-grid {
   display: grid;

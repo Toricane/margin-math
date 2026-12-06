@@ -244,6 +244,7 @@
     unit: 'ch2',
     lesson: 'ch2-solving',
     section: '2.6',
+    tier: 'applied',
     skill: 'ch2.solve.elevation',
     skillLabel: 'Angle of elevation word problem',
     generate(rng) {
@@ -268,6 +269,7 @@
     unit: 'ch2',
     lesson: 'ch2-solving',
     section: '2.7',
+    tier: 'challenge',
     skill: 'ch2.solve.two-tri',
     skillLabel: 'Two-triangle shared-side problem',
     generate(rng) {
@@ -281,6 +283,7 @@
         promptVisual: {
           type: 'right-triangle',
           twoTriangles: true,
+          refAngle: 'bottom',
           title: 'Two triangles sharing height h',
           angleLabel: `${a1}°`,
           angle2Label: `${a2}°`,
@@ -299,6 +302,171 @@
         ],
         solution: 'Find the shared vertical side from the left triangle, then divide by tan in the right triangle.',
         solutionMath: `h = ${base1}\\tan ${a1}^\\circ \\approx ${hExact.toFixed(3)}\\text{ m} \\implies x = \\frac{${hExact.toFixed(3)}}{\\tan ${a2}^\\circ} \\approx ${base2}\\text{ m}`,
+      };
+    },
+  });
+
+  // ── Applied Word Problems & Multi-Step Challenges (Ch 2) ──────────────────
+
+  MM.defineQuestionTemplate({
+    id: 'ch2.tan.ladder-pythag',
+    unit: 'ch2',
+    lesson: 'ch2-tangent',
+    section: '2.1',
+    tier: 'applied',
+    skill: 'ch2.tan.ladder-pythag',
+    skillLabel: 'Ladder / cable angle (Pythagoras + tan⁻¹)',
+    generate(rng) {
+      const scenario = rng.pick([
+        { obj: 'ladder', support: 'building wall', unit: 'ft', a: rng.int(3, 6), c: rng.int(10, 16) },
+        { obj: 'support cable', support: 'telephone pole', unit: 'm', a: rng.int(4, 8), c: rng.int(14, 22) },
+      ]);
+      const { obj, support, unit, a, c } = scenario;
+      const bSq = c * c - a * a;
+      const angle = r1((Math.atan(Math.sqrt(bSq) / a) * 180) / Math.PI);
+      return {
+        prompt: `A ${c} ${unit} ${obj} leans against a vertical ${support} with its base ${a} ${unit} away from the ${support} on level ground. Using Pythagoras and tangent, find the angle the ${obj} makes with the ground to the nearest tenth of a degree.`,
+        promptVisual: {
+          type: 'right-triangle',
+          title: `${c} ${unit} ${obj} (base = ${a} ${unit})`,
+          vertices: ['X', 'Base', 'Top'],
+          angleLabel: 'X = ?',
+          opp: 'b = ?',
+          adj: `${a} ${unit}`,
+          hyp: `${c} ${unit}`,
+          focusHyp: true,
+        },
+        label: 'Angle X (°)',
+        placeholder: 'e.g. 66.4',
+        chips: ['.', '°'],
+        grader: {
+          type: 'numeric',
+          expected: angle,
+          tolerance: 0.15,
+          correctMsg: `Spot on! b = √${bSq}, so X = tan⁻¹(√${bSq} / ${a}) ≈ ${angle}°.`,
+        },
+        hints: [
+          `The ${c} ${unit} ${obj} is the hypotenuse (c = ${c}) and ${a} ${unit} is adjacent. First find opposite side b using ${a}² + b² = ${c}².`,
+          `Keep b = √${bSq} exact, then compute X = tan⁻¹(√${bSq} ÷ ${a}).`,
+        ],
+        solution: 'Find the vertical height with Pythagoras (keep the square root exact), then apply inverse tangent.',
+        solutionMath: `\\begin{aligned}${a}^2 + b^2 &= ${c}^2 \\implies b = \\sqrt{${bSq}} \\\\ X &= \\tan^{-1}\\!\\left(\\frac{\\sqrt{${bSq}}}{${a}}\\right) \\approx ${angle}^\\circ\\end{aligned}`,
+      };
+    },
+  });
+
+  MM.defineQuestionTemplate({
+    id: 'ch2.sc.radar-dist',
+    unit: 'ch2',
+    lesson: 'ch2-sine-cosine',
+    section: '2.5',
+    tier: 'applied',
+    skill: 'ch2.sc.radar-dist',
+    skillLabel: 'Radar / flight line-of-sight word problem',
+    generate(rng) {
+      const angle = rng.pick([24.5, 28.0, 32.5, 36.0, 41.5, 48.0]);
+      const horiz = rng.int(18, 45);
+      const hyp = r1(horiz / Math.cos(deg(angle)));
+      return {
+        prompt: `From a radar station on level ground, the angle of elevation to an approaching aircraft is ${angle}°. If the horizontal ground distance from the station to directly beneath the plane is ${horiz}.0 km, how far is the plane directly from the radar station (to the nearest tenth of a km)?`,
+        promptVisual: {
+          type: 'right-triangle',
+          title: 'Radar Station & Aircraft',
+          vertices: ['Radar', 'Ground', 'Plane'],
+          angleLabel: `${angle}°`,
+          opp: 'Altitude',
+          adj: `${horiz}.0 km`,
+          hyp: 'x = ?',
+          focusHyp: true,
+        },
+        label: 'Direct distance x (km)',
+        placeholder: 'e.g. 42.2',
+        chips: ['.'],
+        grader: {
+          type: 'numeric',
+          expected: hyp,
+          tolerance: 0.15,
+          correctMsg: `Spot on! cos(${angle}°) = ${horiz} / x → x = ${horiz} / cos(${angle}°) ≈ ${hyp} km.`,
+        },
+        hints: [
+          `Horizontal distance (${horiz} km) is Adjacent and direct distance (x) is the Hypotenuse → use CAH (cosine).`,
+          `Since x is in the denominator of cos(${angle}°) = ${horiz} / x, divide: x = ${horiz} ÷ cos(${angle}°).`,
+        ],
+        solution: 'Use cosine (Adj / Hyp) and divide because the unknown hypotenuse is in the denominator.',
+        solutionMath: `\\cos ${angle}^\\circ = \\frac{${horiz}}{x} \\implies x = \\frac{${horiz}}{\\cos ${angle}^\\circ} \\approx ${hyp}\\text{ km}`,
+      };
+    },
+  });
+
+  MM.defineQuestionTemplate({
+    id: 'ch2.solve.eye-height',
+    unit: 'ch2',
+    lesson: 'ch2-solving',
+    section: '2.6',
+    tier: 'applied',
+    skill: 'ch2.solve.eye-height',
+    skillLabel: 'Clinometer height problem (with eye height)',
+    generate(rng) {
+      const dist = rng.int(16, 40);
+      const angle = rng.int(26, 56);
+      const eye = rng.pick([1.5, 1.6, 1.7, 1.8]);
+      const upper = dist * Math.tan(deg(angle));
+      const total = r1(upper + eye);
+      return {
+        prompt: `A surveyor whose eye level is ${eye} m above flat ground stands ${dist}.0 m from the base of a radio tower and measures an angle of elevation of ${angle}° to the top. Calculate the total height of the tower to the nearest tenth of a metre.`,
+        label: 'Total height (m)',
+        placeholder: 'e.g. 24.8',
+        chips: ['.'],
+        grader: {
+          type: 'numeric',
+          expected: total,
+          tolerance: 0.15,
+          correctMsg: `Great job remembering eye height! ${dist}·tan(${angle}°) + ${eye} ≈ ${total} m.`,
+        },
+        hints: [
+          `First find the height ABOVE eye level using tan(${angle}°) = h / ${dist}.`,
+          `Do not forget to add the surveyor's ${eye} m eye height to get the total height from the ground!`,
+        ],
+        solution: 'Find the triangle height above eye level with tangent, then add the observer’s eye height.',
+        solutionMath: `H = ${dist}\\tan ${angle}^\\circ + ${eye} \\approx ${upper.toFixed(2)} + ${eye} \\approx ${total}\\text{ m}`,
+      };
+    },
+  });
+
+  MM.defineQuestionTemplate({
+    id: 'ch2.solve.two-tri-angle',
+    unit: 'ch2',
+    lesson: 'ch2-solving',
+    section: '2.7',
+    tier: 'challenge',
+    skill: 'ch2.solve.two-tri-angle',
+    skillLabel: 'Nested right-triangle angle difference',
+    generate(rng) {
+      // Exact Ch 2-4 Review p. 3 pattern: right triangle T-Y-X inside T-Y-Z with right angle at T
+      const ty = rng.int(10, 18);
+      const tx = rng.int(6, 11);
+      const xz = rng.int(5, 9);
+      const tz = tx + xz;
+      const bigAng = (Math.atan(tz / ty) * 180) / Math.PI;
+      const smallAng = (Math.atan(tx / ty) * 180) / Math.PI;
+      const diff = r1(bigAng - smallAng);
+      return {
+        prompt: `In a vertical wall diagram, right triangles △TYX and △TYZ share horizontal leg TY = ${ty} cm (right angle at T). Point X lies on segment TZ with TX = ${tx} cm and XZ = ${xz} cm (so TZ = ${tz} cm). Find the measure of angle ∠XYZ to the nearest tenth of a degree.`,
+        label: 'Angle ∠XYZ (°)',
+        placeholder: 'e.g. 14.3',
+        chips: ['.', '°'],
+        grader: {
+          type: 'numeric',
+          expected: diff,
+          tolerance: 0.18,
+          correctMsg: `Spot on! ∠TYZ ≈ ${bigAng.toFixed(1)}° and ∠TYX ≈ ${smallAng.toFixed(1)}°, so ∠XYZ ≈ ${diff}°.`,
+        },
+        hints: [
+          `Find the larger angle ∠TYZ using tan(∠TYZ) = TZ / TY = ${tz} / ${ty}.`,
+          `Find the smaller angle ∠TYX using tan(∠TYX) = TX / TY = ${tx} / ${ty}, then subtract ∠TYZ − ∠TYX!`,
+        ],
+        solution: 'Compute both angles from the shared leg TY using inverse tangent, then subtract.',
+        solutionMath: `\\begin{aligned}\\angle TYZ &= \\tan^{-1}\\!\\left(\\frac{${tz}}{${ty}}\\right) \\approx ${bigAng.toFixed(2)}^\\circ \\\\ \\angle TYX &= \\tan^{-1}\\!\\left(\\frac{${tx}}{${ty}}\\right) \\approx ${smallAng.toFixed(2)}^\\circ \\\\ \\angle XYZ &= ${bigAng.toFixed(2)}^\\circ - ${smallAng.toFixed(2)}^\\circ \\approx ${diff}^\\circ\\end{aligned}`,
       };
     },
   });

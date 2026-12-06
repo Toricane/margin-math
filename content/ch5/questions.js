@@ -194,4 +194,216 @@
       };
     },
   });
+
+  // ── Applied Word Problems & Multi-Step Challenges (Ch 5) ──────────────────
+
+  MM.defineQuestionTemplate({
+    id: 'ch5.fn.word-model',
+    unit: 'ch5',
+    lesson: 'ch5-functions',
+    section: '5.2',
+    tier: 'applied',
+    skill: 'ch5.fn.word-model',
+    skillLabel: 'Function notation word problem (evaluate / solve)',
+    generate(rng) {
+      if (rng.int(0, 1) === 0) {
+        // Exact 5.2 Ex 3 Fuel Tank pattern: V(d) = -r*d + V0, solve for d when V(d) = rem
+        const rate = rng.pick([0.06, 0.08, 0.10, 0.12]);
+        const dAns = rng.pick([150, 200, 250, 300, 350, 400]);
+        const v0 = rng.pick([50, 56, 60, 64, 70]);
+        const rem = Math.round((v0 - rate * dAns) * 100) / 100;
+        return {
+          prompt: `The fuel remaining in a car’s tank (in litres) after driving d km is modelled by V(d) = −${rate.toFixed(2)}d + ${v0}. How many kilometres has the car travelled when V(d) = ${rem} L remain?`,
+          given: `V(d) = -${rate.toFixed(2)}d + ${v0}, \\qquad V(d) = ${rem}`,
+          label: 'Distance travelled d (km)',
+          placeholder: 'e.g. 300',
+          chips: [],
+          grader: {
+            type: 'numeric',
+            expected: dAns,
+            tolerance: 0.1,
+            correctMsg: `Spot on! ${rem} = −${rate.toFixed(2)}d + ${v0} → d = ${dAns} km.`,
+          },
+          hints: [
+            `Since ${rem} L is the output V(d), replace V(d) on the left with ${rem}: ${rem} = −${rate.toFixed(2)}d + ${v0}.`,
+            `Subtract ${v0} from both sides, then divide by −${rate.toFixed(2)}.`,
+          ],
+          solution: 'Substitute the remaining fuel for V(d) and isolate the input d.',
+          solutionMath: `${rem} = -${rate.toFixed(2)}d + ${v0} \\implies -${(v0 - rem).toFixed(2)} = -${rate.toFixed(2)}d \\implies d = ${dAns}\\text{ km}`,
+        };
+      }
+      // Exact 5.2 CYU #3 Banquet Cost pattern: C(n) = p*n + flat
+      const flat = rng.pick([600, 800, 1000, 1200]);
+      const perGuest = rng.pick([20, 25, 30, 35]);
+      const nAns = rng.pick([80, 100, 120, 140, 160, 180]);
+      const budget = flat + perGuest * nAns;
+      return {
+        prompt: `The total cost C (in dollars) for a community banquet with n guests is C(n) = ${perGuest}n + ${flat}. Determine the number of guests n that can attend when C(n) = $${budget}.`,
+        given: `C(n) = ${perGuest}n + ${flat}, \\qquad C(n) = ${budget}`,
+        label: 'Number of guests n',
+        placeholder: 'e.g. 160',
+        chips: [],
+        grader: {
+          type: 'numeric',
+          expected: nAns,
+          correctMsg: `Spot on! ${perGuest}n + ${flat} = ${budget} → ${perGuest}n = ${budget - flat} → n = ${nAns} guests.`,
+        },
+        hints: [
+          `Set ${budget} = ${perGuest}n + ${flat}.`,
+          `Subtract the $${flat} setup fee first, then divide by $${perGuest}/guest.`,
+        ],
+        solution: 'Substitute the budget for C(n) and solve for n.',
+        solutionMath: `${budget} = ${perGuest}n + ${flat} \\implies ${budget - flat} = ${perGuest}n \\implies n = ${nAns}\\text{ guests}`,
+      };
+    },
+  });
+
+  MM.defineQuestionTemplate({
+    id: 'ch5.dr.trip-story',
+    unit: 'ch5',
+    lesson: 'ch5-domain-range',
+    section: '5.3',
+    tier: 'applied',
+    skill: 'ch5.dr.trip-story',
+    skillLabel: 'Interpret a distance-time story graph',
+    generate(rng) {
+      // Dynamic Winnipeg->Winkler style 4-segment trip graph
+      const d1 = rng.pick([60, 80, 90, 100, 120]);
+      const tOut = rng.pick([1, 2]);
+      const tStop = rng.pick([1, 2]);
+      const tRet = rng.pick([1, 2]);
+      const askSpeed = rng.int(0, 1) === 0;
+      const retSpeed = Math.round((d1 / tRet) * 10) / 10;
+      const tB = tOut + tStop;
+      const tEnd = tB + tRet;
+      return {
+        prompt: askSpeed
+          ? `The distance-time graph below shows a round trip from home (O → A → B → C). What was the driver’s average speed (in km/h) during the return leg BC?`
+          : `The distance-time graph below shows a round trip from home (O → A → B → C). For how many hours did the driver stay stopped at the destination (segment AB)?`,
+        promptVisual: {
+          type: 'story-graph',
+          title: 'Day Trip · Distance from Home vs. Time',
+          xLabel: 'Time (h)',
+          yLabel: 'Distance (km)',
+          bounds: { left: 0, right: tEnd + 1, bottom: 0, top: d1 + 20 },
+          xStep: 1,
+          yStep: 20,
+          points: [[0, 0, 'O'], [tOut, d1, 'A'], [tB, d1, 'B'], [tEnd, 0, 'C']],
+        },
+        label: askSpeed ? 'Return speed (km/h)' : 'Time stopped (h)',
+        placeholder: askSpeed ? 'e.g. 60' : 'e.g. 2',
+        chips: ['.'],
+        grader: {
+          type: 'numeric',
+          expected: askSpeed ? retSpeed : tStop,
+          tolerance: 0.1,
+          correctMsg: askSpeed
+            ? `Spot on! Returning ${d1} km in ${tRet} h gives ${d1} ÷ ${tRet} = ${retSpeed} km/h.`
+            : `Spot on! Flat horizontal segment AB runs from t = ${tOut} h to t = ${tB} h → ${tStop} h stopped.`,
+        },
+        hints: askSpeed
+          ? [`Read segment BC: distance drops from ${d1} km to 0 km while time goes from ${tB} h to ${tEnd} h.`, `Speed = distance ÷ time = ${d1} ÷ ${tRet}.`]
+          : [`A horizontal (flat) segment means distance isn’t changing — the car is stopped!`, `Subtract the start and end times of flat segment AB: ${tB} − ${tOut}.`],
+        solution: askSpeed ? 'Divide total return distance by the elapsed time along segment BC.' : 'Find the horizontal width of flat segment AB.',
+        solutionMath: askSpeed
+          ? `\\text{Speed} = \\frac{${d1}\\text{ km}}{${tEnd} - ${tB}\\text{ h}} = ${retSpeed}\\text{ km/h}`
+          : `\\text{Stop time} = ${tB} - ${tOut} = ${tStop}\\text{ h}`,
+      };
+    },
+  });
+
+  MM.defineQuestionTemplate({
+    id: 'ch5.lin.budget-word',
+    unit: 'ch5',
+    lesson: 'ch5-linear-relations',
+    section: '5.7',
+    tier: 'applied',
+    skill: 'ch5.lin.budget-word',
+    skillLabel: 'Build linear model from graph & solve budget',
+    generate(rng) {
+      // Exact 5.7 Ex 4 Yearbook / Electrician pattern
+      const setup = rng.pick([300, 400, 500, 600]);
+      const rate = rng.pick([15, 20, 25]);
+      const nAns = rng.pick([80, 100, 120, 140, 160, 180]);
+      const budget = setup + rate * nAns;
+      const p1 = 50;
+      const p2 = 100;
+      const c1 = setup + rate * p1;
+      const c2 = setup + rate * p2;
+      return {
+        prompt: `The graph shows the linear cost of printing school yearbooks (setup fee at n = 0, passing through (${p1}, $${c1}) and (${p2}, $${c2})). Determine the equation C = mn + b, then find the maximum number of yearbooks that can be printed on a $${budget} budget.`,
+        promptVisual: {
+          type: 'story-graph',
+          title: 'Cost of Publishing School Yearbooks',
+          xLabel: 'Yearbooks (n)',
+          yLabel: 'Cost ($)',
+          bounds: { left: 0, right: 200, bottom: 0, top: Math.max(4000, budget + 500) },
+          xStep: 50,
+          yStep: 1000,
+          points: [[0, setup, `(0, ${setup})`], [p1, c1, ''], [p2, c2, `(${p2}, ${c2})`], [180, setup + rate * 180, '']],
+        },
+        label: 'Maximum yearbooks n',
+        placeholder: 'e.g. 140',
+        chips: [],
+        grader: {
+          type: 'numeric',
+          expected: nAns,
+          correctMsg: `Spot on! Rate = $${rate}/book, C = ${rate}n + ${setup}, so $${budget} prints ${nAns} yearbooks.`,
+        },
+        hints: [
+          `Find the rate of change: (${c2} − ${c1}) / (${p2} − ${p1}) = $${rate}/book, and vertical intercept b = $${setup}.`,
+          `Solve ${budget} = ${rate}n + ${setup}: subtract ${setup}, then divide by ${rate}.`,
+        ],
+        solution: 'Compute the rate of change from two points, read the vertical intercept, then solve for n.',
+        solutionMath: `\\begin{aligned}\\text{Rate} &= \\frac{${c2} - ${c1}}{${p2} - ${p1}} = \\$${rate}/\\text{book} \\implies C = ${rate}n + ${setup} \\\\ ${budget} &= ${rate}n + ${setup} \\implies n = ${nAns}\\text{ yearbooks}\\end{aligned}`,
+      };
+    },
+  });
+
+  MM.defineQuestionTemplate({
+    id: 'ch5.lin.intercepts-word',
+    unit: 'ch5',
+    lesson: 'ch5-linear-relations',
+    section: '5.7',
+    tier: 'challenge',
+    skill: 'ch5.lin.intercepts-word',
+    skillLabel: 'Intercepts & partial-level linear synthesis',
+    generate(rng) {
+      // Exact 5.7 Scooter / Burning Candle synthesis: given both intercepts (0, h0) and (tMax, 0), find time when height = target
+      const rateNum = rng.pick([0.2, 0.25, 0.4, 0.5]);
+      const tMax = rng.pick([40, 50, 60, 80]);
+      const h0 = Math.round(rateNum * tMax * 100) / 100;
+      const frac = rng.pick([0.25, 0.4, 0.5, 0.75]);
+      const tTarget = Math.round(tMax * frac * 10) / 10;
+      const hTarget = Math.round((h0 - rateNum * tTarget) * 100) / 100;
+      return {
+        prompt: `A candle burns at a constant linear rate. Its height-vs-time graph has vertical intercept (0, ${h0} cm) and horizontal intercept (${tMax} min, 0 cm). After how many minutes will the candle be exactly ${hTarget} cm tall?`,
+        promptVisual: {
+          type: 'story-graph',
+          title: 'Height of a Burning Candle',
+          xLabel: 'Time (min)',
+          yLabel: 'Height (cm)',
+          bounds: { left: 0, right: tMax + 10, bottom: 0, top: Math.ceil(h0 + 4) },
+          xStep: 10,
+          yStep: Math.max(2, Math.round(h0 / 5)),
+          points: [[0, h0, `(0, ${h0})`], [tMax, 0, `(${tMax}, 0)`]],
+        },
+        label: 'Time t (min)',
+        placeholder: 'e.g. 30',
+        chips: ['.'],
+        grader: {
+          type: 'numeric',
+          expected: tTarget,
+          tolerance: 0.15,
+          correctMsg: `Spot on! Burn rate = −${rateNum} cm/min, so ${h0} − ${rateNum}t = ${hTarget} → t = ${tTarget} min.`,
+        },
+        hints: [
+          `Find the burn rate from the two intercepts: (0 − ${h0}) / (${tMax} − 0) = −${rateNum} cm/min.`,
+          `Write h = −${rateNum}t + ${h0}, set h = ${hTarget}, and solve for t!`,
+        ],
+        solution: 'Find the negative rate of change from both intercepts, write the linear equation, and solve for t.',
+        solutionMath: `\\begin{aligned}m &= \\frac{0 - ${h0}}{${tMax} - 0} = -${rateNum}\\text{ cm/min} \\\\ ${hTarget} &= -${rateNum}t + ${h0} \\implies t = ${tTarget}\\text{ min}\\end{aligned}`,
+      };
+    },
+  });
 })(window.MM);

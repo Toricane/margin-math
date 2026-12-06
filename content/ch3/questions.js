@@ -134,6 +134,7 @@
     unit: 'ch3',
     lesson: 'ch3-trinomials',
     section: '3.6',
+    tier: 'challenge',
     skill: 'ch3.tri.decomp',
     skillLabel: 'Factor ax² + bx + c (decomposition)',
     generate(rng) {
@@ -206,6 +207,7 @@
     unit: 'ch3',
     lesson: 'ch3-special-factoring',
     section: '3.8',
+    tier: 'challenge',
     skill: 'ch3.special.gcf-diff',
     skillLabel: 'Multi-step factoring (GCF + special)',
     generate(rng) {
@@ -289,6 +291,196 @@
         hints: [`Combine the Outer and Inner products from FOIL.`, `Compute (${a})(${d}) + (${b})(${c}).`],
         solution: 'Add the outer and inner x-terms.',
         solutionMath: `${a}(${d})x + (${b})(${c}x) = ${mid}x \\implies \\text{coefficient} = ${mid}`,
+      };
+    },
+  });
+
+  // ── Applied Word Problems & Multi-Step Challenges (Ch 3) ──────────────────
+
+  MM.defineQuestionTemplate({
+    id: 'ch3.gcf.word',
+    unit: 'ch3',
+    lesson: 'ch3-gcf-common',
+    section: '3.1',
+    tier: 'applied',
+    skill: 'ch3.gcf.word',
+    skillLabel: 'GCF & LCM real-world word problem',
+    generate(rng) {
+      if (rng.int(0, 1) === 0) {
+        // GCF packing word problem
+        const g = rng.pick([6, 8, 9, 12, 14, 15, 18]);
+        const [p, q] = rng.pick([[2, 3], [3, 4], [3, 5], [4, 5], [2, 5], [5, 7]]);
+        const n1 = g * p;
+        const n2 = g * q;
+        return {
+          prompt: `A school club has ${n1} granola bars and ${n2} juice boxes to pack into identical snack bags with nothing left over. What is the greatest number of identical snack bags they can make?`,
+          label: 'Greatest number of bags',
+          placeholder: 'e.g. 12',
+          chips: [],
+          grader: {
+            type: 'numeric',
+            expected: g,
+            correctMsg: `Spot on! GCF(${n1}, ${n2}) = ${g} bags (each gets ${p} granola bars and ${q} juice boxes).`,
+          },
+          hints: [
+            `“Greatest number of identical bags dividing evenly” calls for the Greatest Common Factor (GCF) of ${n1} and ${n2}.`,
+            `Prime factorize ${n1} and ${n2} and multiply only the prime factors they share!`,
+          ],
+          solution: 'Compute the GCF of both item counts.',
+          solutionMath: `\\text{GCF}(${n1}, ${n2}) = ${g}\\text{ bags}\\;(${p}\\text{ bars} + ${q}\\text{ juices each})`,
+        };
+      }
+      // LCM repeating-cycle word problem
+      const [a, b, lcm] = rng.pick([
+        [12, 18, 36],
+        [15, 20, 60],
+        [14, 21, 42],
+        [16, 24, 48],
+        [18, 30, 90],
+        [20, 25, 100],
+      ]);
+      return {
+        prompt: `Two express transit buses leave a downtown terminal together at noon. Route A departs every ${a} minutes and Route B departs every ${b} minutes. After how many minutes will both routes next depart together at the exact same time?`,
+        label: 'Minutes until next match',
+        placeholder: 'e.g. 60',
+        chips: [],
+        grader: {
+          type: 'numeric',
+          expected: lcm,
+          correctMsg: `Spot on! LCM(${a}, ${b}) = ${lcm} minutes.`,
+        },
+        hints: [
+          `“Next time two repeating cycles line up” calls for the Least Common Multiple (LCM) of ${a} and ${b}.`,
+          `Prime factorize ${a} and ${b} and take the highest power of every prime!`,
+        ],
+        solution: 'Find the Least Common Multiple (LCM) of both cycle lengths.',
+        solutionMath: `\\text{LCM}(${a}, ${b}) = ${lcm}\\text{ minutes}`,
+      };
+    },
+  });
+
+  MM.defineQuestionTemplate({
+    id: 'ch3.tri.area-word',
+    unit: 'ch3',
+    lesson: 'ch3-trinomials',
+    section: '3.5',
+    tier: 'applied',
+    skill: 'ch3.tri.area-word',
+    skillLabel: 'Applied geometry · Rectangle area & perimeter',
+    generate(rng) {
+      const p = rng.int(2, 7);
+      const q = rng.int(2, 8);
+      const b = p + q;
+      const c = p * q;
+      const xVal = rng.int(3, 8);
+      const L = xVal + p;
+      const W = xVal + q;
+      const perim = 2 * (L + W);
+      return {
+        prompt: `A rectangular community garden has area A = x² + ${b}x + ${c} m². Factor the trinomial to determine expressions for its length and width, then calculate the garden’s total perimeter (in metres) when x = ${xVal}.`,
+        given: `A = x^2 + ${b}x + ${c}, \\qquad x = ${xVal}\\text{ m}`,
+        label: 'Perimeter (m)',
+        placeholder: 'e.g. 38',
+        chips: [],
+        grader: {
+          type: 'numeric',
+          expected: perim,
+          correctMsg: `Spot on! Factors are (x + ${p})(x + ${q}) → at x = ${xVal}, sides are ${L} m and ${W} m → P = ${perim} m.`,
+        },
+        hints: [
+          `Factor x² + ${b}x + ${c} by finding two numbers that multiply to ${c} and add to ${b} (${p} and ${q}).`,
+          `Plug x = ${xVal} into (x + ${p}) and (x + ${q}) to get the sides, then compute P = 2L + 2W.`,
+        ],
+        solution: 'Factor the area polynomial into length × width, evaluate at x, and compute 2L + 2W.',
+        solutionMath: `\\begin{aligned}x^2 + ${b}x + ${c} &= (x + ${p})(x + ${q}) \\\\ L &= ${xVal} + ${p} = ${L},\\quad W = ${xVal} + ${q} = ${W} \\\\ P &= 2(${L}) + 2(${W}) = ${perim}\\text{ m}\\end{aligned}`,
+      };
+    },
+  });
+
+  MM.defineQuestionTemplate({
+    id: 'ch3.tri.neg-gcf',
+    unit: 'ch3',
+    lesson: 'ch3-trinomials',
+    section: '3.5',
+    tier: 'challenge',
+    skill: 'ch3.tri.neg-gcf',
+    skillLabel: 'Factor trinomial with negative GCF',
+    generate(rng) {
+      const g = rng.pick([2, 3, 4, 5]);
+      const p = rng.pick([-6, -5, -4, -3, 2, 3, 4, 5]);
+      let q = rng.pick([-6, -4, -3, -2, 2, 3, 5, 6]);
+      if (p + q === 0) q = p > 0 ? p + 1 : p - 1;
+      const b = -g * (p + q);
+      const c = -g * (p * q);
+      const bStr = b > 0 ? `+ ${b}x` : `- ${Math.abs(b)}x`;
+      const cStr = c > 0 ? `+ ${c}` : `- ${Math.abs(c)}`;
+      const tex = `-${g}x^2 ${bStr} ${cStr}`;
+      return {
+        prompt: 'Factor out the negative greatest common factor FIRST, then factor completely.',
+        given: tex,
+        label: 'Completely factored form',
+        placeholder: `e.g. -${g}(x + 4)(x - 2)`,
+        chips: ['(', ')', 'x', '+', '−'],
+        grader: {
+          type: 'factored-poly',
+          expected: `-${g}*(x + (${p}))*(x + (${q}))`,
+          minParens: 2,
+          requireGcfOut: g,
+          correctMsg: `Awesome! −${g}(x ${signTerm(p)})(x ${signTerm(q)}).`,
+        },
+        hints: [
+          `Factor out −${g} from every term first (remember to flip every sign inside!).`,
+          `Inside the brackets you get x² ${signTerm(p + q)}x ${signTerm(p * q)} — now find two numbers multiplying to ${p * q} and adding to ${p + q}.`,
+        ],
+        solution: 'Pull out the negative GCF first, keep it in front, then factor the monic trinomial inside.',
+        solutionMath: `\\begin{aligned}${tex} &= -${g}(x^2 ${signTerm(p + q)}x ${signTerm(p * q)}) \\\\ &= -${g}(x ${signTerm(p)})(x ${signTerm(q)})\\end{aligned}`,
+      };
+    },
+  });
+
+  MM.defineQuestionTemplate({
+    id: 'ch3.special.bedmas',
+    unit: 'ch3',
+    lesson: 'ch3-special-factoring',
+    section: '3.7',
+    tier: 'challenge',
+    skill: 'ch3.special.bedmas',
+    skillLabel: 'Multi-step polynomial expansion (BEDMAS)',
+    generate(rng) {
+      // Exact Ch 2-4 Review p. 5 pattern: p(x + q) - k(ax + b)(x + c)
+      const p = rng.pick([2, 3, 4]);
+      const q = rng.pick([-3, -2, 2, 3, 4]);
+      const k = rng.pick([2, 3]);
+      const a = rng.pick([1, 2]);
+      const b = rng.pick([-3, -1, 1, 2, 3]);
+      const c = rng.pick([-4, -2, -1, 2, 3]);
+      // Result = p*x + p*q - k*(a*x^2 + (a*c + b)*x + b*c)
+      const A = -k * a;
+      const B = p - k * (a * c + b);
+      const C = p * q - k * b * c;
+      const aS = a === 1 ? '' : String(a);
+      const bStr = B === 0 ? '' : (B > 0 ? `+ ${B}x` : `- ${Math.abs(B)}x`);
+      const cStr = C === 0 ? '' : (C > 0 ? `+ ${C}` : `- ${Math.abs(C)}`);
+      const ansTex = `${A}x^2 ${bStr} ${cStr}`.trim();
+      return {
+        prompt: 'Expand and simplify completely using BEDMAS (multiply the binomials and distribute the negative coefficient BEFORE adding the first term).',
+        given: `${p}(x ${signTerm(q)}) - ${k}(${aS}x ${signTerm(b)})(x ${signTerm(c)})`,
+        label: 'Simplified polynomial',
+        placeholder: 'e.g. -6x^2 + 23x + 20',
+        chips: ['x', '^2', '+', '−'],
+        grader: {
+          type: 'factored-poly',
+          expected: ansTex,
+          minParens: 0,
+          requireExpanded: true,
+          correctMsg: `Spot on! Respecting BEDMAS gives ${ansTex}.`,
+        },
+        hints: [
+          `Multiply (${aS}x ${signTerm(b)})(x ${signTerm(c)}) = ${a === 1 ? '' : a}x² ${signTerm(a * c + b)}x ${signTerm(b * c)} first!`,
+          `Next multiply every term in that bracket by −${k}, then combine like terms with ${p}x ${signTerm(p * q)}.`,
+        ],
+        solution: 'Follow BEDMAS: expand the product of binomials, distribute −k, then combine like terms.',
+        solutionMath: `\\begin{aligned}&${p}x ${signTerm(p * q)} - ${k}(${a === 1 ? '' : a}x^2 ${signTerm(a * c + b)}x ${signTerm(b * c)}) \\\\ &= ${ansTex}\\end{aligned}`,
       };
     },
   });

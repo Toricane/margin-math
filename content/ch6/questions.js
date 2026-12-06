@@ -145,6 +145,7 @@
     unit: 'ch6',
     lesson: 'slope',
     section: '6.1',
+    tier: 'applied',
     skill: 'ch6.slope.rate-of-change',
     skillLabel: 'Rate of change word problem',
     generate(rng) {
@@ -648,6 +649,7 @@
     unit: 'ch6',
     lesson: 'general-form',
     section: '6.6',
+    tier: 'challenge',
     skill: 'ch6.gf.parallel-perp-eq',
     skillLabel: 'Parallel & perpendicular line equations',
     generate(rng) {
@@ -696,6 +698,7 @@
     unit: 'ch6',
     lesson: 'slope-intercept',
     section: '6.4',
+    tier: 'applied',
     skill: 'ch6.si.word-model',
     skillLabel: 'Model savings word problem (y = mx + b)',
     generate(rng) {
@@ -729,6 +732,7 @@
     unit: 'ch6',
     lesson: 'general-form',
     section: '6.2',
+    tier: 'challenge',
     skill: 'ch6.pp.parallelogram',
     skillLabel: 'Test parallelogram using opposite-side slopes',
     generate(rng) {
@@ -773,6 +777,7 @@
     unit: 'ch6',
     lesson: 'point-slope',
     section: '6.5',
+    tier: 'challenge',
     skill: 'ch6.ps.from-graph-frac-b',
     skillLabel: 'Write slope-point equation (non-integer y-intercept)',
     generate(rng) {
@@ -807,6 +812,130 @@
         solution: 'Read two clean lattice points from the graph, compute m, and plug into slope-point form.',
         solutionMath: `m = ${mTex} \\implies ${fmtYShift(p.a[1])} = ${mTex}${fmtParenShift(p.a[0])}`,
         solutionVisual: { a: p.a, b: p.b, bounds: { left: -5, right: 5, bottom: -4, top: 4 }, title: 'Rise & run verified' },
+      };
+    },
+  });
+
+  // ── Additional Applied Word Problems & Coordinate Geometry Challenges (Ch 6) ──
+
+  MM.defineQuestionTemplate({
+    id: 'ch6.ps.two-point-word',
+    unit: 'ch6',
+    lesson: 'point-slope',
+    section: '6.5',
+    tier: 'applied',
+    skill: 'ch6.ps.two-point-word',
+    skillLabel: 'Two-point linear cost modeling word problem',
+    generate(rng) {
+      const flat = rng.pick([45, 60, 75, 90, 120]);
+      const rate = rng.pick([18, 22, 25, 30, 35]);
+      const x1 = rng.pick([2, 3, 4]);
+      const x2 = x1 + rng.pick([3, 4, 5]);
+      const x3 = x2 + rng.pick([2, 3, 4]);
+      const y1 = flat + rate * x1;
+      const y2 = flat + rate * x2;
+      const y3 = flat + rate * x3;
+      const askFlat = rng.int(0, 1) === 0;
+      return {
+        prompt: askFlat
+          ? `A repair technician charges a fixed service fee plus a constant hourly rate. A ${x1}-hour job costs $${y1} and a ${x2}-hour job costs $${y2}. Find the fixed service fee (the y-intercept) in dollars.`
+          : `A catering company charges a fixed setup fee plus a constant price per guest. Hosting ${x1 * 10} guests costs $${flat + rate * x1 * 10} and hosting ${x2 * 10} guests costs $${flat + rate * x2 * 10}. Predict the total cost for ${x3 * 10} guests.`,
+        label: askFlat ? 'Fixed service fee ($)' : `Cost for ${x3 * 10} guests ($)`,
+        placeholder: askFlat ? 'e.g. 60' : 'e.g. 420',
+        chips: ['$'],
+        grader: {
+          type: 'numeric',
+          expected: askFlat ? flat : flat + rate * x3 * 10,
+          tolerance: 0.05,
+          correctMsg: askFlat
+            ? `Spot on! Rate = $${rate}/h, so $${y1} − ${x1}($${rate}) = $${flat} service fee.`
+            : `Spot on! Rate = $${rate}/guest and setup = $${flat}, so ${x3 * 10} guests cost $${flat + rate * x3 * 10}.`,
+        },
+        hints: askFlat
+          ? [`First find the hourly rate (slope): m = (${y2} − ${y1}) / (${x2} − ${x1}) = $${rate}/h.`, `Plug (${x1}, ${y1}) into C = ${rate}h + b and solve for b!`]
+          : [`Find the price per guest (slope): m = (${flat + rate * x2 * 10} − ${flat + rate * x1 * 10}) / (${x2 * 10} − ${x1 * 10}) = $${rate}/guest.`, `Use slope-point form C − ${flat + rate * x1 * 10} = ${rate}(n − ${x1 * 10}) with n = ${x3 * 10}!`],
+        solution: 'Find the slope (unit rate) from the two given data points, then use slope-point or slope-intercept form.',
+        solutionMath: askFlat
+          ? `m = \\frac{${y2} - ${y1}}{${x2} - ${x1}} = \\$${rate}/\\text{h} \\implies b = ${y1} - ${rate}(${x1}) = \\$${flat}`
+          : `m = \\$${rate}/\\text{guest},\\; b = \\$${flat} \\implies C(${x3 * 10}) = ${rate}(${x3 * 10}) + ${flat} = \\$${flat + rate * x3 * 10}`,
+      };
+    },
+  });
+
+  MM.defineQuestionTemplate({
+    id: 'ch6.gf.mix-word',
+    unit: 'ch6',
+    lesson: 'general-form',
+    section: '6.6',
+    tier: 'applied',
+    skill: 'ch6.gf.mix-word',
+    skillLabel: 'General-form budget & intercepts word problem',
+    generate(rng) {
+      const pA = rng.pick([4, 5, 6, 8]);
+      const pB = rng.pick([3, 5, 6, 10].filter((v) => v !== pA));
+      const xCount = rng.int(4, 12);
+      const yCount = rng.int(4, 12);
+      const total = pA * xCount + pB * yCount;
+      return {
+        prompt: `A theatre fundraiser sells student tickets for $${pA} each (x) and adult tickets for $${pB} each (y), raising exactly $${total} (equation: ${pA}x + ${pB}y − ${total} = 0). If ${xCount} student tickets were sold, how many adult tickets were sold?`,
+        given: `${pA}x + ${pB}y - ${total} = 0, \\qquad x = ${xCount}`,
+        label: 'Adult tickets (y)',
+        placeholder: 'e.g. 9',
+        chips: [],
+        grader: {
+          type: 'numeric',
+          expected: yCount,
+          correctMsg: `Spot on! ${pA}(${xCount}) + ${pB}y = ${total} → ${pB}y = ${total - pA * xCount} → y = ${yCount} adult tickets.`,
+        },
+        hints: [
+          `Substitute x = ${xCount} into ${pA}x + ${pB}y = ${total}.`,
+          `Subtract ${pA * xCount} from ${total}, then divide by ${pB}.`,
+        ],
+        solution: 'Substitute the known variable into the general-form linear equation and isolate y.',
+        solutionMath: `${pA}(${xCount}) + ${pB}y = ${total} \\implies ${pB}y = ${total - pA * xCount} \\implies y = ${yCount}`,
+      };
+    },
+  });
+
+  MM.defineQuestionTemplate({
+    id: 'ch6.pp.right-triangle',
+    unit: 'ch6',
+    lesson: 'slope-intercept',
+    section: '6.2',
+    tier: 'challenge',
+    skill: 'ch6.pp.right-triangle',
+    skillLabel: 'Verify a right triangle using perpendicular slopes',
+    generate(rng) {
+      const isRight = rng.next() < 0.55;
+      const bx = rng.int(-2, 2);
+      const by = rng.int(-2, 2);
+      const dx = rng.pick([2, 3, 4]);
+      const dy = rng.pick([1, 2, 3]);
+      const A = [bx + dx, by + dy];
+      const B = [bx, by];
+      // Perpendicular vector to (dx, dy) is (-dy, dx)
+      const C = isRight ? [bx - dy, by + dx] : [bx - dy, by + dx + rng.pick([-1, 1])];
+      const mBA = MM.simplifyFractionLatex(A[1] - B[1], A[0] - B[0]);
+      const mBC = MM.simplifyFractionLatex(C[1] - B[1], C[0] - B[0]);
+      return {
+        prompt: `Triangle ABC has vertices A${MM.formatCoord(A)}, B${MM.formatCoord(B)}, and C${MM.formatCoord(C)}. Compute the slopes of sides BA and BC: is ∠B a 90° right angle?`,
+        options: [
+          { id: 'yes', label: 'Yes — BA and BC have negative reciprocal slopes (m₁ · m₂ = −1)' },
+          { id: 'no', label: 'No — the product of slopes m_BA · m_BC is not −1' },
+        ],
+        grader: {
+          type: 'multiple-choice',
+          expected: isRight ? 'yes' : 'no',
+          correctMsg: isRight
+            ? 'Spot on! The slopes are negative reciprocals, so BA ⊥ BC and ∠B = 90°.'
+            : 'Spot on! Their slopes are not negative reciprocals, so ∠B is not 90°.',
+        },
+        hints: [
+          'Two sides meet at 90° if and only if their slopes are negative reciprocals (m_BA × m_BC = −1).',
+          `Compute m_BA = (${A[1]} − ${B[1]})/(${A[0]} − ${B[0]}) and m_BC = (${C[1]} − ${B[1]})/(${C[0]} − ${B[0]}).`,
+        ],
+        solution: isRight ? 'm_BA and m_BC are negative reciprocals (product = −1).' : 'm_BA × m_BC ≠ −1, so the sides are not perpendicular.',
+        solutionMath: `m_{BA} = ${mBA}, \\qquad m_{BC} = ${mBC}`,
       };
     },
   });

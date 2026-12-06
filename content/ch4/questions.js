@@ -137,6 +137,7 @@
     unit: 'ch4',
     lesson: 'ch4-exponents',
     section: '4.5',
+    tier: 'challenge',
     skill: 'ch4.exp.neg-frac',
     skillLabel: 'Evaluate negative exponent',
     generate(rng) {
@@ -199,6 +200,7 @@
     unit: 'ch4',
     lesson: 'ch4-exponent-laws',
     section: '4.6',
+    tier: 'challenge',
     skill: 'ch4.laws.power-of-prod',
     skillLabel: 'Power of a product with fractional exponent',
     generate(rng) {
@@ -226,6 +228,202 @@
         hints: [`Apply the 1/2 exponent to ${c}, x^${p1}, and y^${p2}.`, `√${c} = ${coeffBase}, and move the negative y-exponent to the denominator.`],
         solution: 'Distribute 1/2 to each factor and rewrite negative exponents in the denominator.',
         solutionMath: `${c}^{1/2} x^{${half1}} y^{-${half2}} = \\frac{${coeffBase}${xTex}}{${yTex}}`,
+      };
+    },
+  });
+
+  // ── Applied Word Problems & Multi-Step Challenges (Ch 4) ──────────────────
+
+  MM.defineQuestionTemplate({
+    id: 'ch4.rad.cube-word',
+    unit: 'ch4',
+    lesson: 'ch4-radicals',
+    section: '4.3',
+    tier: 'applied',
+    skill: 'ch4.rad.cube-word',
+    skillLabel: 'Applied geometry · Exact radical side length',
+    generate(rng) {
+      const [k, m] = rng.pick([[4, 3], [5, 2], [4, 5], [6, 2], [6, 3], [5, 3], [4, 7], [7, 2], [8, 2], [6, 5]]);
+      const area = k * k * m;
+      return {
+        prompt: `A square ceramic mosaic tile has an exact area of ${area} cm². Write the exact side length of the tile in simplest mixed radical form (do not round to a decimal).`,
+        given: `A = s^2 = ${area}\\text{ cm}^2`,
+        label: 'Exact side length s (cm)',
+        placeholder: `e.g. ${k}√${m}`,
+        chips: ['√'],
+        grader: {
+          type: 'radical',
+          expected: `${k}*sqrt(${m})`,
+          requireMixed: true,
+          maxRadicand: m,
+          correctMsg: `Spot on! s = √${area} = √(${k * k} · ${m}) = ${k}√${m} cm.`,
+        },
+        hints: [
+          `The side length of a square with area ${area} is s = √${area}.`,
+          `Find the greatest perfect square dividing ${area} (${k * k} × ${m} = ${area}) and pull √${k * k} = ${k} outside.`,
+        ],
+        solution: 'Take the square root of the area and simplify into mixed radical form.',
+        solutionMath: `s = \\sqrt{${area}} = \\sqrt{${k * k} \\cdot ${m}} = ${k}\\sqrt{${m}}\\text{ cm}`,
+      };
+    },
+  });
+
+  MM.defineQuestionTemplate({
+    id: 'ch4.exp.decay-word',
+    unit: 'ch4',
+    lesson: 'ch4-exponents',
+    section: '4.4',
+    tier: 'applied',
+    skill: 'ch4.exp.decay-word',
+    skillLabel: 'Applied science · Half-life / growth powers',
+    generate(rng) {
+      if (rng.int(0, 1) === 0) {
+        // Half-life decay with clean integer halving cycles
+        const halfLife = rng.pick([4, 6, 8, 10]);
+        const cycles = rng.pick([2, 3, 4]);
+        const t = halfLife * cycles;
+        const m0 = rng.pick([80, 160, 240, 320, 480]);
+        const ans = m0 / Math.pow(2, cycles);
+        return {
+          prompt: `A medical tracer decays according to M(t) = ${m0} · (1/2)^(t / ${halfLife}), where M is mass in mg after t hours (half-life = ${halfLife} h). Find the exact remaining mass after ${t} hours.`,
+          given: `M(${t}) = ${m0} \\cdot \\left(\\frac{1}{2}\\right)^{\\frac{${t}}{${halfLife}}}`,
+          label: 'Remaining mass (mg)',
+          placeholder: 'e.g. 40',
+          chips: ['/'],
+          grader: {
+            type: 'numeric',
+            expected: ans,
+            tolerance: 0.01,
+            correctMsg: `Spot on! ${t}/${halfLife} = ${cycles} half-lives → ${m0} × (1/2)^${cycles} = ${ans} mg.`,
+          },
+          hints: [
+            `Simplify the fractional exponent first: ${t} ÷ ${halfLife} = ${cycles}.`,
+            `Compute ${m0} × (1/2)^${cycles} = ${m0} ÷ ${Math.pow(2, cycles)}.`,
+          ],
+          solution: 'Simplify the fractional exponent, then evaluate the power of 1/2.',
+          solutionMath: `M(${t}) = ${m0} \\cdot \\left(\\frac{1}{2}\\right)^${cycles} = \\frac{${m0}}{${Math.pow(2, cycles)}} = ${ans}\\text{ mg}`,
+        };
+      }
+      // Power formula with fractional exponent: edge of a cube from volume s = V^(1/3) -> surface area 6s^2
+      const s = rng.pick([3, 4, 5, 6, 7]);
+      const V = s * s * s;
+      const sa = 6 * s * s;
+      return {
+        prompt: `A cubical shipping crate has volume V = ${V} m³. Its edge length is s = V^(1/3), and its surface area is SA = 6 · V^(2/3). Calculate the crate’s exact surface area in m² without a calculator.`,
+        given: `\\text{SA} = 6 \\cdot (${V})^{\\frac{2}{3}}`,
+        label: 'Surface area (m²)',
+        placeholder: 'e.g. 96',
+        chips: [],
+        grader: {
+          type: 'numeric',
+          expected: sa,
+          correctMsg: `Spot on! ∛${V} = ${s}, then 6 × ${s}² = ${sa} m².`,
+        },
+        hints: [
+          `Take the cube root FIRST: (${V})^(1/3) = ∛${V} = ${s} m.`,
+          `Now square ${s} to get one face (${s * s} m²) and multiply by 6 faces!`,
+        ],
+        solution: 'Apply Power/Root (root first, then square) and multiply by 6 faces.',
+        solutionMath: `\\text{SA} = 6 \\cdot (\\sqrt[3]{${V}})^2 = 6 \\cdot ${s}^2 = ${sa}\\text{ m}^2`,
+      };
+    },
+  });
+
+  MM.defineQuestionTemplate({
+    id: 'ch4.laws.nested-neg',
+    unit: 'ch4',
+    lesson: 'ch4-exponent-laws',
+    section: '4.6',
+    tier: 'challenge',
+    skill: 'ch4.laws.nested-neg',
+    skillLabel: 'Multi-law negative-exponent quotient',
+    generate(rng) {
+      // Exact Ch 2-4 Review p. 9 pattern: (a^p b^q)^r / (a^s b^t)^u
+      const p = rng.pick([2, 3]);
+      const q = rng.pick([-2, -1]);
+      const r = rng.pick([-2, -3]);
+      const s = rng.pick([-3, -2]);
+      const t = rng.pick([1, 2]);
+      const u = rng.pick([2, 3]);
+      const netA = p * r - s * u;
+      const netB = q * r - t * u;
+      const numParts = [];
+      const denParts = [];
+      const numTex = [];
+      const denTex = [];
+      if (netA > 0) { numParts.push(netA === 1 ? 'a' : `a^${netA}`); numTex.push(netA === 1 ? 'a' : `a^{${netA}}`); }
+      else if (netA < 0) { denParts.push(netA === -1 ? 'a' : `a^${-netA}`); denTex.push(netA === -1 ? 'a' : `a^{${-netA}}`); }
+      if (netB > 0) { numParts.push(netB === 1 ? 'b' : `b^${netB}`); numTex.push(netB === 1 ? 'b' : `b^{${netB}}`); }
+      else if (netB < 0) { denParts.push(netB === -1 ? 'b' : `b^${-netB}`); denTex.push(netB === -1 ? 'b' : `b^{${-netB}}`); }
+      const expected = denParts.length
+        ? `${numParts.length ? numParts.join('*') : '1'}/(${denParts.join('*')})`
+        : (numParts.length ? numParts.join('*') : '1');
+      const ansTex = denTex.length
+        ? `\\frac{${numTex.length ? numTex.join('') : '1'}}{${denTex.join('')}}`
+        : (numTex.length ? numTex.join('') : '1');
+      return {
+        prompt: 'Simplify using exponent laws and write your final answer with positive exponents only.',
+        given: `\\frac{(a^{${p}} b^{${q}})^{${r}}}{(a^{${s}} b^{${t}})^{${u}}}`,
+        label: 'Simplified expression',
+        placeholder: 'e.g. a^5/b^2',
+        chips: ['a', 'b', '^', '/'],
+        grader: {
+          type: 'power-expr',
+          expected,
+          requirePositiveExponents: true,
+          correctMsg: `Spot on! Net exponents: a^(${netA}) and b^(${netB}).`,
+        },
+        hints: [
+          `Apply Power of a Power to numerator (× ${r}) and denominator (× ${u}) first: a^${p * r} b^${q * r} / (a^${s * u} b^${t * u}).`,
+          `Subtract matching exponents: a^(${p * r} − (${s * u})) = a^${netA} and b^(${q * r} − (${t * u})) = b^${netB}, then move negatives across the bar!`,
+        ],
+        solution: 'Apply Power of a Power, subtract matching exponents with Quotient Rule, and rewrite negatives as positive.',
+        solutionMath: `\\frac{a^{${p * r}} b^{${q * r}}}{a^{${s * u}} b^{${t * u}}} = a^{${netA}} b^{${netB}} = ${ansTex}`,
+      };
+    },
+  });
+
+  MM.defineQuestionTemplate({
+    id: 'ch4.laws.rational-combo',
+    unit: 'ch4',
+    lesson: 'ch4-exponent-laws',
+    section: '4.6',
+    tier: 'challenge',
+    skill: 'ch4.laws.rational-combo',
+    skillLabel: 'Simplify inside bracket before fractional power',
+    generate(rng) {
+      // Exact 4.6 Ex 3(d) & You Try 3(b) pattern: (c1 x^p y^q / (c2 x^s y^t))^(1/2)
+      const rootK = rng.pick([2, 3, 4, 5]);
+      const c2 = rng.pick([2, 3, 5]);
+      const c1 = c2 * rootK * rootK;
+      const p = rng.pick([2, 4]);
+      const s = p + rng.pick([2, 4]); // leaves x^(s-p) in denominator (even!)
+      const q = rng.pick([4, 6]);
+      const t = q - rng.pick([2, 4]); // leaves y^(q-t) in numerator (even!)
+      const xHalf = (s - p) / 2;
+      const yHalf = (q - t) / 2;
+      const xStr = xHalf === 1 ? 'x' : `x^${xHalf}`;
+      const yStr = yHalf === 1 ? 'y' : `y^${yHalf}`;
+      const xTex = xHalf === 1 ? 'x' : `x^{${xHalf}}`;
+      const yTex = yHalf === 1 ? 'y' : `y^{${yHalf}}`;
+      return {
+        prompt: 'Simplify INSIDE the brackets first, then apply the outer 1/2 exponent. Write your final answer using positive exponents only.',
+        given: `\\left(\\frac{${c1} x^{${p}} y^{${q}}}{${c2} x^{${s}} y^{${t}}}\\right)^{\\frac{1}{2}}`,
+        label: 'Simplified expression',
+        placeholder: 'e.g. 5y/x^2',
+        chips: ['x', 'y', '^', '/'],
+        grader: {
+          type: 'power-expr',
+          expected: `${rootK}*${yStr}/${xStr}`,
+          requirePositiveExponents: true,
+          correctMsg: `Spot on! Inside simplifies to ${rootK * rootK}y^${q - t} / x^${s - p}, and taking the square root gives ${rootK}${yStr}/${xStr}.`,
+        },
+        hints: [
+          `Simplify inside first: ${c1}/${c2} = ${rootK * rootK}, y^(${q}−${t}) = y^${q - t} on top, x^(${s}−${p}) = x^${s - p} on bottom.`,
+          `Now apply the 1/2 exponent (square root) to every factor: √${rootK * rootK} = ${rootK}, and halve each exponent!`,
+        ],
+        solution: 'Reduce the fraction inside the brackets first, then apply the 1/2 power to numerator and denominator.',
+        solutionMath: `\\left(\\frac{${rootK * rootK} y^{${q - t}}}{x^{${s - p}}}\\right)^{\\frac{1}{2}} = \\frac{${rootK} ${yTex}}{${xTex}}`,
       };
     },
   });
