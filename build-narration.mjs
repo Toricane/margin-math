@@ -61,6 +61,7 @@ function validateLessonCues(lessons) {
       };
       for (const n of beat.notes ?? []) {
         check('note', n.phrase);
+        for (const s of n.steps ?? []) check('step', s.phrase);
         for (const c of n.cues ?? []) check('widget-cue', c.phrase);
       }
       for (const v of beat.visuals ?? []) {

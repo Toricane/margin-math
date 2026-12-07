@@ -1,0 +1,130 @@
+'use strict';
+
+// Chapter 4 · Lecture 0 (Optional Essentials) — Roots & Powers Prerequisites
+MM.defineLesson({
+  id: 'ch4-essentials',
+  unit: 'ch4',
+  chapter: 4,
+  lectureNum: 0,
+  section: '0',
+  optional: true,
+  chapterLabel: 'Chapter 4 · Optional Essentials',
+  title: 'Roots & Powers Essentials',
+  shortTitle: 'Ch. 4 Essentials',
+  tagline: 'Quick warm-up on perfect squares and cubes, integer exponents, and fraction reciprocals before tackling radicals and exponent laws.',
+  blocks: [
+    {
+      type: 'beat',
+      prereqId: 'prereq.pythagoras',
+      prereqLabel: 'Perfect squares, cubes & roots',
+      heading: 'Perfect squares, cubes & roots',
+      roadmapLabel: 'Perfect squares, cubes & roots',
+      spoken: 'Welcome to your optional Chapter 4 warm-up! Simplifying radicals is ten times faster when you recognize perfect squares and perfect cubes on sight. Perfect squares come from squaring whole numbers: one, four, nine, sixteen, twenty-five, thirty-six, forty-nine, sixty-four, eighty-one, one hundred, one twenty-one, and one forty-four. A square root simply reverses squaring, so the square root of eighty-one is nine. Similarly, perfect cubes come from multiplying a number by itself three times: two cubed is eight, three cubed is twenty-seven, four cubed is sixty-four, and five cubed is one twenty-five. Notice that cube roots can even handle negative numbers: the cube root of negative eight is negative two, because negative two cubed equals negative eight.',
+      breaths: [['square root of eighty-one is nine.', 1100]],
+      notes: [
+        {
+          phrase: 'Perfect squares come from squaring',
+          kind: 'callout',
+          eyebrow: 'Know by heart',
+          body: '<strong>Squares:</strong> 1, 4, 9, 16, 25, 36, 49, 64, 81, 100, 121, 144.<br><strong>Cubes:</strong> 1, 8, 27, 64, 125.',
+        },
+        {
+          phrase: 'square root simply reverses squaring',
+          kind: 'working',
+          label: 'Square roots vs. cube roots',
+          steps: [
+            { phrase: 'square root of eighty-one is nine', math: '\\sqrt{81} = 9 \\quad (9^2 = 81)', tag: 'square root' },
+            { phrase: 'cube root of negative eight is negative two', math: '\\sqrt[3]{-8} = -2 \\quad ((-2)^3 = -8)', highlight: true, tag: 'odd root keeps −' },
+          ],
+        },
+        {
+          phrase: 'equals negative eight',
+          kind: 'youTry',
+          afterClip: true,
+          label: 'Quick check · Roots',
+          prompt: 'Evaluate without a calculator:  (a) √144    (b) ∛27    (c) ∛(-64)',
+          tip: 'Ask what number squared gives 144, and what number cubed gives 27 or -64.',
+          answer: '12² = 144, 3³ = 27, and (-4)³ = -64.',
+          answerMath: '\\text{(a) }12,\\qquad \\text{(b) }3,\\qquad \\text{(c) }-4',
+        },
+      ],
+    },
+    {
+      type: 'beat',
+      prereqId: 'prereq.exponents-basics',
+      prereqLabel: 'Integer exponent rules',
+      heading: 'Integer exponent foundations & bracket signs',
+      roadmapLabel: 'Exponent foundations & brackets',
+      spoken: 'Second essential: reading exponents and brackets accurately. In the power two to the fourth, two is the base and four tells you how many times to multiply two by itself, giving sixteen. Watch the number-one sign trap in Chapter 4: brackets around a negative base! With brackets, negative three all squared means negative three times negative three, which is positive nine. Without brackets, negative three squared means the negative of three squared, which is negative nine — the exponent only touches the three! And remember the three core integer laws: multiply matching bases by adding exponents, divide by subtracting exponents, and raise a power to a power by multiplying exponents.',
+      breaths: [['only touches the three!', 1100]],
+      notes: [
+        {
+          phrase: 'With brackets, negative three all squared',
+          kind: 'working',
+          label: 'The bracket sign trap',
+          steps: [
+            { phrase: 'With brackets, negative three all squared', math: '(-3)^2 = (-3)(-3) = +9', tag: 'brackets include −' },
+            { phrase: 'Without brackets, negative three squared', math: '-3^2 = -(3 \\cdot 3) = -9', highlight: true, tag: 'exponent hits 3 only' },
+          ],
+        },
+        {
+          phrase: 'three core integer laws',
+          kind: 'working',
+          label: 'Core exponent rules',
+          steps: [
+            { phrase: 'multiply matching bases by adding exponents', math: 'a^m \\cdot a^n = a^{m+n}', tag: 'product → add' },
+            { phrase: 'divide by subtracting exponents', math: '\\frac{a^m}{a^n} = a^{m-n}', tag: 'quotient → subtract' },
+            { phrase: 'raise a power to a power', math: '(a^m)^n = a^{mn},\\qquad a^0 = 1\\;(a\\neq 0)', highlight: true, tag: 'power → multiply' },
+          ],
+        },
+        {
+          phrase: 'multiplying exponents',
+          kind: 'youTry',
+          afterClip: true,
+          label: 'Quick check · Brackets & laws',
+          prompt: 'Evaluate:  (a) (-2)⁴    (b) -2⁴    (c) Simplify (x³)² · x⁴',
+          tip: 'In (b), apply the exponent 4 to the 2 first, then attach the negative sign.',
+          answer: '(-2)⁴ = +16, -2⁴ = -16, and x⁶ · x⁴ = x¹⁰.',
+          answerMath: '\\text{(a) }16,\\qquad \\text{(b) }-16,\\qquad \\text{(c) }x^{10}',
+        },
+      ],
+    },
+    {
+      type: 'beat',
+      prereqId: 'prereq.fractions',
+      prereqLabel: 'Simplifying fractions & reciprocals',
+      heading: 'Simplifying fractions & taking reciprocals',
+      roadmapLabel: 'Fractions & reciprocals',
+      spoken: 'Third essential: simplifying fractions and flipping reciprocals. To simplify a fraction, divide both top and bottom by their greatest common factor — for instance, twelve over eighteen divides by six to give two thirds. A reciprocal simply flips the numerator and denominator: the reciprocal of three fourths is four thirds, and the reciprocal of a whole number like five is one fifth, because five is five over one. Keep the sign unchanged when taking a reciprocal! So the reciprocal of negative two thirds is negative three halves. You will use this exact flip every time you see a negative exponent.',
+      breaths: [['five is five over one.', 1050]],
+      notes: [
+        {
+          phrase: 'twelve over eighteen divides by six',
+          kind: 'working',
+          label: 'Reducing & flipping reciprocals',
+          steps: [
+            { phrase: 'twelve over eighteen divides by six', math: '\\frac{12}{18} = \\frac{12 \\div 6}{18 \\div 6} = \\frac{2}{3}', tag: '÷ GCF (6)' },
+            { phrase: 'reciprocal of three fourths is four thirds', math: '\\frac{3}{4} \\longrightarrow \\frac{4}{3}', tag: 'flip top & bottom' },
+            { phrase: 'reciprocal of a whole number like five', math: '5 = \\frac{5}{1} \\longrightarrow \\frac{1}{5}', highlight: true, tag: 'write over 1 first' },
+          ],
+        },
+        {
+          phrase: 'Keep the sign unchanged',
+          kind: 'callout',
+          eyebrow: 'Negative-exponent preview',
+          body: 'Taking a reciprocal flips top and bottom without changing the sign: <strong>-2/3 → -3/2</strong>.',
+        },
+        {
+          phrase: 'see a negative exponent',
+          kind: 'youTry',
+          afterClip: true,
+          label: 'Quick check · Reciprocals',
+          prompt: 'Write the simplified reciprocal of each:  (a) 4/7    (b) -3    (c) 6/10',
+          tip: 'Simplify 6/10 to 3/5 first, then flip. Remember -3 is -3/1.',
+          answer: 'Flip numerator and denominator while keeping any negative sign intact.',
+          answerMath: '\\text{(a) }\\frac{7}{4},\\qquad \\text{(b) }-\\frac{1}{3},\\qquad \\text{(c) }\\frac{5}{3}',
+        },
+      ],
+    },
+  ],
+});

@@ -1,0 +1,155 @@
+'use strict';
+
+// Chapter 3 · Lecture 0 (Optional Essentials) — Factors & Products Prerequisites
+MM.defineLesson({
+  id: 'ch3-essentials',
+  unit: 'ch3',
+  chapter: 3,
+  lectureNum: 0,
+  section: '0',
+  optional: true,
+  chapterLabel: 'Chapter 3 · Optional Essentials',
+  title: 'Factors & Products Essentials',
+  shortTitle: 'Ch. 3 Essentials',
+  tagline: 'Quick warm-up on signed integers, distributing & like terms, and exponent basics before factoring polynomials.',
+  blocks: [
+    {
+      type: 'beat',
+      prereqId: 'prereq.integers-bedmas',
+      prereqLabel: 'Signed integers & BEDMAS',
+      heading: 'Signed integers, double negatives & BEDMAS',
+      roadmapLabel: 'Signed integers & BEDMAS',
+      spoken: 'Welcome to your optional Chapter 3 warm-up! Factoring polynomials becomes effortless when your integer signs are rock-solid. First, separate adding signs from multiplying signs. When you add two negative numbers, like negative four plus negative three, you move further left on the number line to negative seven — the answer stays negative. When you multiply or divide two negatives, like negative four times negative three, the two negatives cancel and give positive twelve. Also watch out for subtracting a negative: five minus negative two turns into five plus two, which equals seven. Finally, follow BEDMAS — always multiply before adding or subtracting.',
+      breaths: [['give positive twelve.', 1100]],
+      notes: [
+        {
+          phrase: 'separate adding signs from multiplying signs',
+          kind: 'working',
+          label: 'Adding vs. Multiplying negatives',
+          steps: [
+            { phrase: 'negative four plus negative three', math: '(-4) + (-3) = -7', tag: 'moves further negative' },
+            { phrase: 'negative four times negative three', math: '(-4)(-3) = +12', highlight: true, tag: 'neg × neg = positive' },
+          ],
+        },
+        {
+          phrase: 'subtracting a negative',
+          kind: 'working',
+          label: 'Double negative & BEDMAS',
+          steps: [
+            { phrase: 'five minus negative two', math: '5 - (-2) = 5 + 2 = 7', tag: 'minus a negative → +' },
+            { phrase: 'follow BEDMAS', math: '3 - 2(4) = 3 - 8 = -5', highlight: true, tag: 'multiply before subtract' },
+          ],
+        },
+        {
+          phrase: 'multiply before adding or subtracting',
+          kind: 'youTry',
+          afterClip: true,
+          label: 'Quick check · Integer signs',
+          prompt: 'Evaluate:  (a) (-6) + (-5)    (b) (-6)(-5)    (c) 4 - (-9)',
+          tip: 'Only multiplying or dividing two negatives gives a positive; adding two negatives stays negative.',
+          answer: 'Keep addition negative, flip product to positive, and turn minus-a-negative into addition.',
+          answerMath: '\\text{(a) }-11,\\qquad \\text{(b) }30,\\qquad \\text{(c) }13',
+        },
+      ],
+    },
+    {
+      type: 'beat',
+      prereqId: 'prereq.distributive',
+      prereqLabel: 'Distributive property & like terms',
+      heading: 'Distributive property & combining like terms',
+      roadmapLabel: 'Distributive property & like terms',
+      spoken: 'Second essential: expanding brackets with the distributive property and collecting like terms. When a number or variable sits right outside brackets, multiply it into every single term inside. In the area model for three times x plus four, three times x gives three x, and three times four gives twelve, so the result is three x plus twelve. Be extra careful when a negative sits in front of brackets! For negative two times x minus five, multiply negative two by x to get negative two x, and negative two by negative five to get positive ten. After expanding, combine only terms with the exact same variable and exponent — x terms with x terms, constants with constants.',
+      visuals: [
+        {
+          id: 'ch3-ess-box',
+          type: 'area-model',
+          layout: 'pair',
+          title: 'Distributive property · 3(x + 4)',
+          top: ['x', '+4'],
+          left: ['3'],
+          cells: [['3x', '+12']],
+          result: '3x + 12',
+          cues: [
+            ['area model for three times x plus four', 1],
+            ['three times x gives three x', 2],
+            ['three times four gives twelve', 3],
+            ['result is three x plus twelve', 4],
+          ],
+        },
+      ],
+      breaths: [['result is three x plus twelve.', 1100]],
+      notes: [
+        {
+          phrase: 'negative two times x minus five',
+          attachTo: 'ch3-ess-box',
+          kind: 'working',
+          label: 'Distributing a negative sign',
+          steps: [
+            { phrase: 'negative two times x minus five', math: '-2(x - 5)', tag: 'watch the − sign' },
+            { phrase: 'multiply negative two by x', math: '= (-2)(x) + (-2)(-5)', indent: true, tag: 'distribute −2 to both' },
+            { phrase: 'positive ten', math: '= -2x + 10', indent: true, highlight: true, tag: '(−2)(−5) = +10' },
+          ],
+        },
+        {
+          phrase: 'combine only terms with the exact same variable',
+          attachTo: 'ch3-ess-box',
+          kind: 'working',
+          label: 'Collecting like terms',
+          steps: [
+            { phrase: 'combine only terms with the exact same variable', math: '(3x + 12) - 2(x - 5) = 3x + 12 - 2x + 10', tag: 'group like terms' },
+            { phrase: 'constants with constants', math: '= x + 22', indent: true, highlight: true, tag: '3x − 2x and 12 + 10' },
+          ],
+        },
+        {
+          phrase: 'constants with constants',
+          kind: 'youTry',
+          afterClip: true,
+          label: 'Quick check · Expand & simplify',
+          prompt: 'Expand and simplify:  4(x + 2) - 3(x - 5)',
+          tip: 'Multiply -3 into BOTH x and -5 before combining like terms.',
+          answer: 'Expand to 4x + 8 - 3x + 15, then combine x terms and constants.',
+          answerMath: '4x + 8 - 3x + 15 = x + 23',
+        },
+      ],
+    },
+    {
+      type: 'beat',
+      prereqId: 'prereq.exponents-basics',
+      prereqLabel: 'Integer exponents & factor pairs',
+      heading: 'Exponent basics & signed factor pairs',
+      roadmapLabel: 'Exponents & factor pairs',
+      spoken: 'Third essential: multiplying powers and spotting factor pairs. When you multiply matching bases, add the exponents: x squared times x cubed equals x to the fifth, because you are multiplying two x factors by three more x factors. In reverse, factoring asks what two factors multiply to a target term. For example, six x squared can split into three x times two x. And for trinomials, you will hunt for two integers that multiply to one number and add to another — like negative six and positive two, which multiply to negative twelve and add to negative four.',
+      breaths: [['three x times two x.', 1050]],
+      notes: [
+        {
+          phrase: 'add the exponents',
+          kind: 'working',
+          label: 'Multiplying & splitting powers',
+          steps: [
+            { phrase: 'x squared times x cubed', math: 'x^2 \\cdot x^3 = x^{2+3} = x^5', tag: 'add exponents' },
+            { phrase: 'six x squared can split', math: '6x^2 = (3x)(2x)', highlight: true, tag: 'split into factors' },
+          ],
+        },
+        {
+          phrase: 'multiply to one number and add to another',
+          kind: 'working',
+          label: 'Signed factor pair puzzle',
+          steps: [
+            { phrase: 'multiply to one number and add to another', math: '\\text{Product} = -12,\\qquad \\text{Sum} = -4', tag: 'find two integers' },
+            { phrase: 'negative six and positive two', math: '(-6)(+2) = -12,\\qquad -6 + 2 = -4', highlight: true, tag: 'pair: −6 and +2' },
+          ],
+        },
+        {
+          phrase: 'add to negative four',
+          kind: 'youTry',
+          afterClip: true,
+          label: 'Quick check · Factor pair',
+          prompt: 'Find two integers that multiply to -18 and add to +3.',
+          tip: 'Since the product is negative, one number is positive and one is negative — and the larger magnitude is positive.',
+          answer: '+6 and -3 multiply to -18 and add to +3.',
+          answerMath: '(+6)(-3) = -18,\\qquad 6 + (-3) = +3',
+        },
+      ],
+    },
+  ],
+});

@@ -63,14 +63,28 @@
     return MM.course?.units?.find((u) => u.id === lesson?.unit) ?? MM.course?.units?.[0] ?? null;
   }
 
+  function getUnitLessonsWithEssentials(unit) {
+    if (!unit) return lessons;
+    const ids = [];
+    if (unit.essentials) ids.push(unit.essentials);
+    ids.push(...(unit.lessons ?? []));
+    return ids.map((id) => MM.getLesson(id)).filter(Boolean);
+  }
+
+  function essentialsBadgeStatus(lesson) {
+    const sum = MM.progress.getLessonPrereqSummary(lesson);
+    const done = MM.progress.isLectureDone(lesson.id);
+    if (done || (sum.total > 0 && sum.known === sum.total)) return { text: '✓ Ready', done: true };
+    if (sum.known > 0) return { text: `${sum.known}/${sum.total} known`, done: false };
+    return { text: 'Optional', done: false };
+  }
+
   function updateNavUI() {
     const activeLesson = lessons.find((l) => l.id === currentLessonId) ?? null;
     const activeUnit = activeLesson
       ? getUnitForLesson(activeLesson)
       : (MM.course?.units?.find((u) => u.id === currentUnitId) ?? MM.course?.units?.[0] ?? null);
-    const unitLessons = activeUnit
-      ? activeUnit.lessons.map((id) => MM.getLesson(id)).filter(Boolean)
-      : lessons;
+    const unitLessons = getUnitLessonsWithEssentials(activeUnit);
 
     const links = [...byId('lecture-list').querySelectorAll('a[data-lesson-id]')];
     links.forEach((link) => {
@@ -78,21 +92,30 @@
       const l = MM.getLesson(id);
       if (!l) return;
       const isCur = currentView === 'lecture' && currentLessonId === l.id;
-      const isDone = MM.progress.isLectureDone(l.id);
+      let isDone = MM.progress.isLectureDone(l.id);
+      let statusText = isDone ? 'Completed' : `§${l.section}`;
+      if (l.optional) {
+        const st = essentialsBadgeStatus(l);
+        isDone = st.done;
+        statusText = st.text;
+      }
       if (isCur) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
       link.classList.toggle('is-completed', isDone);
       const badge = link.querySelector('.menu-status');
-      if (badge) badge.textContent = isDone ? 'Completed' : `§${l.section}`;
+      if (badge) badge.textContent = statusText;
     });
 
     const railLabel = byId('chapter-rail-label');
     if (railLabel && activeUnit) railLabel.textContent = activeUnit.shortLabel;
 
     byId('chapter-dots').innerHTML = unitLessons.map((l) => {
-      const done = MM.progress.isLectureDone(l.id);
+      const st = l.optional ? essentialsBadgeStatus(l) : null;
+      const done = l.optional ? st.done : MM.progress.isLectureDone(l.id);
       const curr = currentView === 'lecture' && currentLessonId === l.id;
-      return `<a href="#lecture/${l.id}" class="chap-dot${done ? ' is-done' : ''}${curr ? ' is-current' : ''}" title="${MM.escapeHtml(l.title)}" aria-label="${MM.escapeHtml(l.title)}${done ? ' (completed)' : ''}"><span>${l.section}</span></a>`;
+      const dotText = l.optional ? 'L0' : l.section;
+      const titleText = l.optional ? `${l.title} (${st.text})` : l.title;
+      return `<a href="#lecture/${l.id}" class="chap-dot${l.optional ? ' is-optional' : ''}${done ? ' is-done' : ''}${curr ? ' is-current' : ''}" title="${MM.escapeHtml(titleText)}" aria-label="${MM.escapeHtml(titleText)}${done ? ' (completed)' : ''}"><span>${dotText}</span></a>`;
     }).join('');
 
     const hubBtn = byId('hub-link');
@@ -103,7 +126,18 @@
   function showLecture(lessonId, scrollTop = false) {
     const idx = Math.max(0, lessons.findIndex((l) => l.id === lessonId));
     const cur = lessons[idx];
-    const next = lessons[idx + 1] ?? null;
+    const unit = getUnitForLesson(cur);
+    let next = null;
+    if (unit) {
+      if (cur.optional) {
+        next = MM.getLesson(unit.lessons[0]) ?? null;
+      } else {
+        const pos = unit.lessons.indexOf(cur.id);
+        next = (pos >= 0 && pos + 1 < unit.lessons.length) ? MM.getLesson(unit.lessons[pos + 1]) : null;
+      }
+    } else {
+      next = lessons[idx + 1] ?? null;
+    }
 
     MM.assessRunner.stopExamTimer();
     toggleFormulaSheet(false);
@@ -196,21 +230,39 @@
         <a class="menu-quiz-mini" href="#quiz/${u.id}">Quiz →</a>
       </div>
       <ol class="menu-sublist">
-        ${u.lessons.map((id) => {
-          const l = MM.getLesson(id);
-          if (!l) return '';
-          return `
-            <li>
-              <a href="#lecture/${l.id}" data-lesson-id="${l.id}">
-                <span class="menu-index">${l.section}</span>
-                <span class="menu-main">
-                  <span class="menu-title">${l.shortTitle}</span>
-                  <span class="menu-date">Lecture ${l.lectureNum}</span>
-                </span>
-                <span class="menu-status">§${l.section}</span>
-              </a>
-            </li>`;
-        }).join('')}
+        ${(() => {
+          const items = [];
+          const ess = u.essentials ? MM.getLesson(u.essentials) : null;
+          if (ess) {
+            items.push(`
+              <li class="menu-is-optional">
+                <a href="#lecture/${ess.id}" data-lesson-id="${ess.id}">
+                  <span class="menu-index is-opt">L0</span>
+                  <span class="menu-main">
+                    <span class="menu-title">${ess.shortTitle}</span>
+                    <span class="menu-date">Lecture 0 · Optional warm-up</span>
+                  </span>
+                  <span class="menu-status">Optional</span>
+                </a>
+              </li>`);
+          }
+          for (const id of u.lessons) {
+            const l = MM.getLesson(id);
+            if (!l) continue;
+            items.push(`
+              <li>
+                <a href="#lecture/${l.id}" data-lesson-id="${l.id}">
+                  <span class="menu-index">${l.section}</span>
+                  <span class="menu-main">
+                    <span class="menu-title">${l.shortTitle}</span>
+                    <span class="menu-date">Lecture ${l.lectureNum}</span>
+                  </span>
+                  <span class="menu-status">§${l.section}</span>
+                </a>
+              </li>`);
+          }
+          return items.join('');
+        })()}
       </ol>
     </li>
   `).join('');
@@ -222,9 +274,11 @@
     if (e.target.closest('a')) byId('lecture-menu').open = false;
   });
 
+  MM.progress.subscribe(() => updateNavUI());
+
   // Lecture Controls Wiring
-  byId('start-lecture').addEventListener('click', () => player.startClassFrom(0, 0, 'listen'));
-  byId('start-silent').addEventListener('click', () => player.startClassFrom(0, 0, 'silent'));
+  byId('start-lecture').addEventListener('click', () => player.startClassFrom(0, 0, 'listen', { respectSkip: true }));
+  byId('start-silent').addEventListener('click', () => player.startClassFrom(0, 0, 'silent', { respectSkip: true }));
   byId('read-lecture').addEventListener('click', () => player.openFullNotes());
   byId('replay-lecture-btn').addEventListener('click', () => {
     showLecture(currentLessonId, true);

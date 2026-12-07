@@ -12,6 +12,7 @@ MM.registerCourse({
       shortLabel: 'Ch. 2',
       title: 'Trigonometry',
       available: true,
+      essentials: 'ch2-essentials',
       lessons: ['ch2-tangent', 'ch2-sine-cosine', 'ch2-solving'],
     },
     {
@@ -19,6 +20,7 @@ MM.registerCourse({
       shortLabel: 'Ch. 3',
       title: 'Factors and Products',
       available: true,
+      essentials: 'ch3-essentials',
       lessons: ['ch3-gcf-common', 'ch3-trinomials', 'ch3-special-factoring'],
     },
     {
@@ -26,6 +28,7 @@ MM.registerCourse({
       shortLabel: 'Ch. 4',
       title: 'Roots and Powers',
       available: true,
+      essentials: 'ch4-essentials',
       lessons: ['ch4-radicals', 'ch4-exponents', 'ch4-exponent-laws'],
     },
     {
@@ -33,6 +36,7 @@ MM.registerCourse({
       shortLabel: 'Ch. 5',
       title: 'Relations and Functions',
       available: true,
+      essentials: 'ch5-essentials',
       lessons: ['ch5-functions', 'ch5-domain-range', 'ch5-linear-relations'],
     },
     {
@@ -40,6 +44,7 @@ MM.registerCourse({
       shortLabel: 'Ch. 6',
       title: 'Linear Functions',
       available: true,
+      essentials: 'ch6-essentials',
       lessons: ['slope', 'slope-intercept', 'point-slope', 'general-form'],
     },
     {
@@ -47,6 +52,7 @@ MM.registerCourse({
       shortLabel: 'Ch. 7',
       title: 'Systems of Equations',
       available: true,
+      essentials: 'ch7-essentials',
       lessons: ['ch7-graphing-systems', 'ch7-algebraic-systems', 'ch7-num-solutions'],
     },
     {
@@ -54,6 +60,7 @@ MM.registerCourse({
       shortLabel: 'Ch. 8',
       title: 'Arithmetic Sequences and Finance',
       available: true,
+      essentials: 'ch8-essentials',
       lessons: ['ch8-sequences', 'ch8-gross-pay', 'ch8-net-pay'],
     },
   ],
