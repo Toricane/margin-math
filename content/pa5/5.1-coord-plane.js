@@ -1,0 +1,186 @@
+'use strict';
+
+// Pre-Algebra Foundations · Unit 5 · Lecture 1 — The 4-Quadrant Treasure Map (x, y)
+MM.defineLesson({
+  id: 'pa5-coord-plane',
+  courseId: 'prealg',
+  unit: 'pa5',
+  chapter: 5,
+  lectureNum: 1,
+  section: '5.1',
+  chapterLabel: 'Unit 5 · Coordinate Plane, Patterns & Lines',
+  title: 'The 4-Quadrant Treasure Map (x, y)',
+  shortTitle: '4-Quadrant Coordinate Plane',
+  tagline: 'Expand Grade 5 grid plotting to all four quadrants — walk left or right first (x), climb up or down second (y), and spot axis intercepts!',
+  blocks: [
+    {
+      type: 'beat',
+      heading: 'Two number lines crossing at zero: meet the 4 quadrants',
+      roadmapLabel: 'Axes, origin & (x, y) order',
+      spoken: 'Welcome to Unit 5 — the final bridge straight into Grade 10 math! Remember the number line from Unit 1? Now put TWO number lines together crossing right at zero zero, called the ORIGIN! The flat horizontal line is the x-axis: right is positive, left is negative. The tall vertical line is the y-axis: up is positive, down is negative. Every spot on this treasure map has an address written x comma y — ALWAYS walk across FIRST, then climb up or down SECOND! Think of entering a building on the ground floor BEFORE taking the elevator! Watch Example one on the grid: to reach point A at negative three comma two, walk three steps LEFT from the origin, then climb two steps UP! To reach point B at four comma negative two, walk four steps RIGHT, then ride two steps DOWN!',
+      visuals: [
+        {
+          id: 'pa5-grid-1',
+          type: 'cartesian',
+          layout: 'pair',
+          title: 'Treasure map · Walk across (x), then climb (y)',
+          range: [-5, 5, -4, 4],
+          a: [-3, 2],
+          b: [4, -2],
+          labels: ['A(-3, 2)', 'B(4, -2)'],
+          draw: false,
+          rise: -4,
+          run: 7,
+          slopeText: '(x, y) = (across, up/down)',
+          cues: [
+            ['crossing right at zero zero', 1],
+            ['reach point A at negative three comma two', 2],
+            ['reach point B at four comma negative two', 4],
+          ],
+        },
+      ],
+      breaths: [['BEFORE taking the elevator!', 1100]],
+      notes: [
+        {
+          phrase: 'ALWAYS walk across FIRST',
+          attachTo: 'pa5-grid-1',
+          kind: 'callout',
+          eyebrow: 'Ordered Pair Rule',
+          body: '<strong>(x, y)</strong> = walk <strong>left/right first</strong>, then take the elevator <strong>up/down second</strong>! Order matters: <code>(2, −3)</code> ≠ <code>(−3, 2)</code>.',
+        },
+        {
+          phrase: 'reach point A at negative three comma two',
+          attachTo: 'pa5-grid-1',
+          kind: 'working',
+          label: 'Example 1 · Reading coordinates cleanly',
+          steps: [
+            { phrase: 'reach point A at negative three comma two', math: 'A(-3, 2):\\; 3\\text{ left, }2\\text{ up}', tag: 'Quadrant II' },
+            { phrase: 'reach point B at four comma negative two', math: 'B(4, -2):\\; 4\\text{ right, }2\\text{ down}', highlight: true, tag: 'Quadrant IV' },
+          ],
+        },
+        {
+          phrase: 'two steps DOWN',
+          afterClip: true,
+          youTry: {
+            label: 'You Try · Directions from the origin',
+            prompt: 'Describe how to walk from the origin (0, 0) to reach:  (a) (−5, −1)    and    (b) (3, −4)',
+            tip: 'First number is left (−) or right (+); second number is down (−) or up (+).',
+            answer: '(a) 5 units left and 1 unit down;   (b) 3 units right and 4 units down.',
+            answerMath: '\\text{(a) }5\\text{ left, }1\\text{ down};\\qquad \\text{(b) }3\\text{ right, }4\\text{ down}',
+          },
+        },
+      ],
+    },
+    {
+      type: 'beat',
+      heading: 'Points right on the axes (intercepts!) & the 4 Quadrant signs',
+      roadmapLabel: 'Axis intercepts & quadrant signs',
+      spoken: 'Watch two easy mix-ups that trip students up on quizzes! First, what happens when one coordinate is ZERO? For the point zero comma negative four, x equals zero means ZERO steps left or right — you stay right on the vertical y-axis and drop down four units! That is a y-intercept! For five comma zero, y equals zero means ZERO steps up or down — you walk five units right and stay right on the horizontal x-axis! That is an x-intercept! Second, the four corners are numbered counter-clockwise starting from top-right: Quadrant one is plus plus, Quadrant two is minus plus, Quadrant three is minus minus, and Quadrant four is plus minus!',
+      breaths: [['stay right on the vertical y-axis', 1050]],
+      notes: [
+        {
+          phrase: 'zero comma negative four',
+          kind: 'working',
+          label: 'Example 2 · Spotting points on the axes',
+          steps: [
+            { phrase: 'zero comma negative four', math: '(0, -4) \\longrightarrow \\text{on the }y\\text{-axis (}x = 0\\text{)}', tag: 'y-intercept' },
+            { phrase: 'five comma zero', math: '(5, 0) \\longrightarrow \\text{on the }x\\text{-axis (}y = 0\\text{)}', highlight: true, tag: 'x-intercept' },
+          ],
+        },
+        {
+          phrase: 'Quadrant one is plus plus',
+          kind: 'callout',
+          eyebrow: 'The 4 Quadrants (counter-clockwise)',
+          body: '<strong>Q I:</strong> (+, +) &nbsp;·&nbsp; <strong>Q II:</strong> (−, +) &nbsp;·&nbsp; <strong>Q III:</strong> (−, −) &nbsp;·&nbsp; <strong>Q IV:</strong> (+, −).',
+        },
+        {
+          phrase: 'Quadrant four is plus minus',
+          afterClip: true,
+          youTry: {
+            label: 'You Try · Quadrants & axes',
+            prompt: 'Name the quadrant or axis where each point sits:  (a) (−4, −7)    (b) (0, 6)    (c) (−2, 5)',
+            tip: 'Check the signs of x and y! If either coordinate is 0, it sits right on an axis.',
+            answer: '(a) Quadrant III (−, −),  (b) y-axis (x = 0),  and  (c) Quadrant II (−, +).',
+            answerMath: '\\text{(a) Q III},\\qquad \\text{(b) }y\\text{-axis},\\qquad \\text{(c) Q II}',
+          },
+        },
+      ],
+    },
+    {
+      type: 'beat',
+      heading: 'Measuring horizontal & vertical jumps between two points',
+      roadmapLabel: 'Counting signed steps between points',
+      spoken: 'Now let us practice walking from one point to ANOTHER point on the map — this exact move is how you will find slope in Grade 10! Look at Example three: start at point P at negative two comma one and walk to point Q at three comma four. First check the vertical jump: going from y equals one up to y equals four is up three, or four minus one equals positive three! Next check the horizontal jump: going from x equals negative two across to x equals three passes zero and travels five units right, or three minus negative two equals positive five! Example four: going from one comma five to four comma negative one drops DOWN six (negative six) and moves RIGHT three (positive three)!',
+      visuals: [
+        {
+          id: 'pa5-grid-jump',
+          type: 'cartesian',
+          layout: 'pair',
+          title: 'Walking from P(−2, 1) to Q(3, 4)',
+          range: [-4, 5, -2, 6],
+          a: [-2, 1],
+          b: [3, 4],
+          labels: ['P(-2, 1)', 'Q(3, 4)'],
+          draw: false,
+          rise: 3,
+          run: 5,
+          slopeText: 'up 3, right 5',
+          cues: [
+            ['start at point P at negative two comma one', 1],
+            ['walk to point Q at three comma four', 2],
+            ['vertical jump: going from y equals one', 3],
+            ['travels five units right', 4],
+          ],
+        },
+      ],
+      breaths: [['positive five!', 1100]],
+      notes: [
+        {
+          phrase: 'vertical jump: going from y equals one',
+          attachTo: 'pa5-grid-jump',
+          kind: 'working',
+          label: 'Examples 3 & 4 · Signed change = Finish − Start',
+          steps: [
+            { phrase: 'vertical jump: going from y equals one', math: 'P(-2,1) \\to Q(3,4):\\; \\text{up } 4-1 = +3,\\; \\text{right } 3-(-2) = +5', tag: 'up 3, right 5' },
+            { phrase: 'Example four: going from one comma five', math: '(1,5) \\to (4,-1):\\; \\text{down } -1-5 = -6,\\; \\text{right } 4-1 = +3', highlight: true, tag: 'down 6, right 3' },
+          ],
+        },
+        {
+          phrase: 'moves RIGHT three',
+          afterClip: true,
+          youTry: {
+            label: 'You Try · Signed grid jump',
+            prompt: 'Find the vertical change and horizontal change moving from (−3, 2) to (2, −4).',
+            tip: 'Subtract start from finish: vertical = y₂ − y₁, horizontal = x₂ − x₁.',
+            answer: 'Vertical change is −4 − 2 = −6 (down 6); horizontal change is 2 − (−3) = +5 (right 5).',
+            answerMath: '\\Delta y = -4 - 2 = -6,\\qquad \\Delta x = 2 - (-3) = +5',
+          },
+        },
+      ],
+    },
+    {
+      type: 'practice',
+      heading: 'Quick Check · Grid Distance Between Coordinates',
+      roadmapLabel: 'Practice · Horizontal jump from (−4, 3) to (5, 3)',
+      prompt: 'How many units to the RIGHT do you move walking from (−4, 3) to (5, 3)?',
+      practice: {
+        skill: 'pa5.coord-plane',
+        given: '(-4, 3) \\longrightarrow (5, 3)',
+        label: 'Units right',
+        placeholder: 'e.g. 9',
+        grader: {
+          type: 'numeric',
+          expected: 9,
+          tolerance: 0.01,
+          correctMsg: 'Awesome! 4 steps from −4 to 0, plus 5 more steps to 5: 5 − (−4) = 9 units right!',
+        },
+        hints: [
+          'Subtract start x from finish x: 5 − (−4).',
+          '5 − (−4) = 5 + 4 = 9 units!',
+        ],
+        solution: 'Subtract the starting x-coordinate from the finishing x-coordinate.',
+        solutionMath: '5 - (-4) = 5 + 4 = 9\\text{ units}',
+      },
+    },
+  ],
+});

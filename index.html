@@ -31,8 +31,33 @@
   <script src="lib/engine/cursor.js" defer></script>
   <script src="lib/engine/timeline.js" defer></script>
 
-  <!-- Narration Word Offsets & Full Course Content Modules (Chapters 2–8) -->
+  <!-- Narration Word Offsets & Course Content Modules -->
   <script src="narration.js" defer></script>
+
+  <!-- Course 1: Pre-Algebra Foundations (Grade 5 -> Pre-Calc 10 Bridge) -->
+  <script src="content/pa1/1.1-negatives.js" defer></script>
+  <script src="content/pa1/1.2-mult-div.js" defer></script>
+  <script src="content/pa1/1.3-bedmas.js" defer></script>
+  <script src="content/pa1/questions.js" defer></script>
+  <script src="content/pa2/2.1-fractions.js" defer></script>
+  <script src="content/pa2/2.2-frac-ops.js" defer></script>
+  <script src="content/pa2/2.3-ratios-percents.js" defer></script>
+  <script src="content/pa2/questions.js" defer></script>
+  <script src="content/pa3/3.1-variables.js" defer></script>
+  <script src="content/pa3/3.2-one-two-step.js" defer></script>
+  <script src="content/pa3/3.3-proportions-x.js" defer></script>
+  <script src="content/pa3/questions.js" defer></script>
+  <script src="content/pa4/4.1-exponents.js" defer></script>
+  <script src="content/pa4/4.2-roots.js" defer></script>
+  <script src="content/pa4/4.3-pythagoras.js" defer></script>
+  <script src="content/pa4/questions.js" defer></script>
+  <script src="content/pa5/5.1-coord-plane.js" defer></script>
+  <script src="content/pa5/5.2-patterns-tables.js" defer></script>
+  <script src="content/pa5/5.3-steepness-lines.js" defer></script>
+  <script src="content/pa5/questions.js" defer></script>
+  <script src="content/prealg-course.js" defer></script>
+
+  <!-- Course 2: Foundations of Math & Pre-Calculus 10 (Chapters 2–8) -->
   <script src="content/ch2/0-essentials.js" defer></script>
   <script src="content/ch2/2.1-tangent.js" defer></script>
   <script src="content/ch2/2.4-sine-cosine.js" defer></script>
@@ -300,8 +325,12 @@
             <span id="mode-audio-label">Voice</span>
           </button>
 
-          <button type="button" class="pill-toggle" id="captions-toggle" aria-label="Cursor captions" aria-controls="cursor-bubble" aria-pressed="true" title="Toggle cursor captions (C)">
+          <button type="button" class="pill-toggle" id="captions-toggle" aria-label="Toggle captions" aria-controls="cursor-bubble captions" aria-pressed="false" title="Toggle captions (C)">
             CC
+          </button>
+
+          <button type="button" class="pill-toggle" id="caption-pos-toggle" hidden aria-pressed="false" title="Switch captions between cursor bubble and steady bottom bar">
+            At cursor
           </button>
         </div>
       </div>

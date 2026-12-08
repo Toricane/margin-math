@@ -233,6 +233,7 @@ MM.registerCourse({
     {
       id: 'group-1',
       kind: 'exam',
+      coversUnits: ['ch2', 'ch4'],
       badge: 'Grouped Exam 1',
       title: 'Trigonometry & Roots/Powers Exam',
       description: 'Cumulative midterm blending Core skills, Applied word problems, and Multi-step Challenges across Ch. 2 and Ch. 4.',
@@ -252,6 +253,7 @@ MM.registerCourse({
     {
       id: 'group-2',
       kind: 'exam',
+      coversUnits: ['ch3', 'ch5'],
       badge: 'Grouped Exam 2',
       title: 'Algebra & Functions Exam',
       description: 'Cumulative midterm blending polynomial factoring & BEDMAS challenges with applied function models and story graphs across Ch. 3 and Ch. 5.',
@@ -271,6 +273,7 @@ MM.registerCourse({
     {
       id: 'group-3',
       kind: 'exam',
+      coversUnits: ['ch6', 'ch7', 'ch8'],
       badge: 'Grouped Exam 3',
       title: 'Linear Systems, Sequences & Finance Exam',
       description: 'Cumulative midterm spanning linear modeling, systems word problems, fractional elimination, arithmetic sequences, and YTD finance.',
@@ -293,6 +296,7 @@ MM.registerCourse({
     {
       id: 'final',
       kind: 'final',
+      coversUnits: ['ch2', 'ch3', 'ch4', 'ch5', 'ch6', 'ch7', 'ch8'],
       badge: 'Cumulative Final',
       title: 'Course Comprehensive Final Exam',
       description: 'Full-course exam spanning Chapters 2–8 with guaranteed Core, Applied Word Problem, and Challenge questions from every single unit.',

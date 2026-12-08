@@ -60,7 +60,75 @@
   }
 
   function getUnitForLesson(lesson) {
-    return MM.course?.units?.find((u) => u.id === lesson?.unit) ?? MM.course?.units?.[0] ?? null;
+    const course = lesson?.courseId ? MM.getCourse?.(lesson.courseId) : MM.getActiveCourse?.();
+    return course?.units?.find((u) => u.id === lesson?.unit) ?? course?.units?.[0] ?? null;
+  }
+
+  let renderedMenuCourseId = null;
+  function rebuildLectureMenu(course) {
+    const c = course ?? MM.getActiveCourse?.();
+    if (!c || renderedMenuCourseId === c.id) return;
+    renderedMenuCourseId = c.id;
+
+    const eyebrow = document.querySelector('#lecture-menu .menu-eyebrow');
+    if (eyebrow) eyebrow.textContent = c.title;
+
+    const quickCourseLink = document.querySelector('#lecture-menu .menu-quick-links a[href^="#course/"]');
+    if (quickCourseLink) {
+      quickCourseLink.href = `#course/${c.id}`;
+      quickCourseLink.textContent = `${c.shortTitle} · Roadmap`;
+    }
+    const finalSpec = c.assessments?.find((a) => a.kind === 'final' && !a.planned);
+    const quickFinalLink = document.querySelector('#lecture-menu .menu-quick-links a[href^="#final"], #lecture-menu .menu-quick-links a[href^="#exam/"]');
+    if (quickFinalLink && finalSpec) {
+      quickFinalLink.href = finalSpec.id === 'final' ? '#final' : `#exam/${finalSpec.id}`;
+      quickFinalLink.textContent = finalSpec.title;
+    }
+
+    const units = c.units ?? [];
+    byId('lecture-list').innerHTML = units.filter((u) => u.available && u.lessons.length).map((u) => `
+      <li class="menu-chapter-group">
+        <div class="menu-chapter-head">
+          <span>${u.shortLabel} · ${u.title}</span>
+          <a class="menu-quiz-mini" href="#quiz/${u.id}">Quiz →</a>
+        </div>
+        <ol class="menu-sublist">
+          ${(() => {
+            const items = [];
+            const ess = u.essentials ? MM.getLesson(u.essentials) : null;
+            if (ess) {
+              items.push(`
+                <li class="menu-is-optional">
+                  <a href="#lecture/${ess.id}" data-lesson-id="${ess.id}">
+                    <span class="menu-index is-opt">L0</span>
+                    <span class="menu-main">
+                      <span class="menu-title">${ess.shortTitle}</span>
+                      <span class="menu-date">Lecture 0 · Optional warm-up</span>
+                    </span>
+                    <span class="menu-status">Optional</span>
+                  </a>
+                </li>`);
+            }
+            for (const id of u.lessons) {
+              const l = MM.getLesson(id);
+              if (!l) continue;
+              items.push(`
+                <li>
+                  <a href="#lecture/${l.id}" data-lesson-id="${l.id}">
+                    <span class="menu-index">${l.section}</span>
+                    <span class="menu-main">
+                      <span class="menu-title">${l.shortTitle}</span>
+                      <span class="menu-date">Lecture ${l.lectureNum}</span>
+                    </span>
+                    <span class="menu-status">§${l.section}</span>
+                  </a>
+                </li>`);
+            }
+            return items.join('');
+          })()}
+        </ol>
+      </li>
+    `).join('');
   }
 
   function getUnitLessonsWithEssentials(unit) {
@@ -80,10 +148,15 @@
   }
 
   function updateNavUI() {
-    const activeLesson = lessons.find((l) => l.id === currentLessonId) ?? null;
+    const activeLesson = MM.getLesson(currentLessonId);
+    const activeCourse = activeLesson?.courseId
+      ? (MM.getCourse?.(activeLesson.courseId) ?? MM.getActiveCourse?.())
+      : MM.getActiveCourse?.();
+    rebuildLectureMenu(activeCourse);
+
     const activeUnit = activeLesson
       ? getUnitForLesson(activeLesson)
-      : (MM.course?.units?.find((u) => u.id === currentUnitId) ?? MM.course?.units?.[0] ?? null);
+      : (activeCourse?.units?.find((u) => u.id === currentUnitId) ?? activeCourse?.units?.[0] ?? null);
     const unitLessons = getUnitLessonsWithEssentials(activeUnit);
 
     const links = [...byId('lecture-list').querySelectorAll('a[data-lesson-id]')];
@@ -122,7 +195,6 @@
     if (rail) rail.hidden = currentView === 'dashboard';
 
     const hubBtn = byId('hub-link');
-    const activeCourse = MM.getActiveCourse?.();
     if (hubBtn && activeCourse) {
       hubBtn.href = `#course/${activeCourse.id}`;
       const span = hubBtn.querySelector('span');
@@ -257,20 +329,39 @@
       return;
     }
 
+    if (raw.startsWith('testout/')) {
+      const targetId = raw.slice('testout/'.length);
+      const spec = MM.assessRunner.buildTestOutSpec(targetId);
+      if (spec) {
+        if (spec.courseId) MM.setActiveCourse?.(spec.courseId);
+        if (spec.coversUnits?.length === 1) currentUnitId = spec.coversUnits[0];
+        showAssessView('exam', (m) => MM.assessRunner.renderAssessment(m, spec), spec.title);
+        return;
+      }
+      showAssessView('dashboard', (m) => MM.assessRunner.renderDashboard(m), 'Dashboard');
+      return;
+    }
+
     if (raw.startsWith('quiz/') || raw.startsWith('exam/') || raw === 'final') {
       const id = raw === 'final' ? 'final' : raw.split('/')[1];
-      if (id.startsWith('ch')) currentUnitId = id;
-      const spec = MM.course.assessments.find((a) => a.id === id && !a.planned);
+      let owningCourse = null;
+      let spec = null;
+      for (const c of MM.getAllCourses?.() ?? [MM.course]) {
+        const found = c?.assessments?.find((a) => a.id === id && !a.planned);
+        if (found) { owningCourse = c; spec = found; break; }
+      }
       if (spec) {
+        if (owningCourse) MM.setActiveCourse?.(owningCourse.id);
+        if (owningCourse?.units?.some((u) => u.id === id)) currentUnitId = id;
         MM.progress.recordLastActivity({
           kind: spec.kind,
           id: spec.id,
-          courseId: MM.getActiveCourse?.()?.id || 'fmp10',
+          courseId: owningCourse?.id || 'fmp10',
           title: spec.title,
-          subtitle: `${spec.badge} · ${MM.getActiveCourse?.()?.code || 'FMP 10'}`,
-          href: spec.kind === 'final' ? '#final' : `#${spec.kind}/${spec.id}`,
+          subtitle: `${spec.badge} · ${owningCourse?.code || 'Course'}`,
+          href: spec.kind === 'final' && spec.id === 'final' ? '#final' : `#${spec.kind === 'final' ? 'exam' : spec.kind}/${spec.id}`,
         });
-        showAssessView(spec.kind, (m) => MM.assessRunner.renderAssessment(m, spec), spec.title);
+        showAssessView(spec.kind, (m) => MM.assessRunner.renderAssessment(m, { ...spec, courseId: owningCourse?.id }), spec.title);
         return;
       }
       showAssessView('hub', (m) => MM.assessRunner.renderHub(m), 'Course Hub');
@@ -283,51 +374,8 @@
     }
   }
 
-  // Populate Lectures Menu grouped by Chapter
-  const units = MM.course?.units ?? [];
-  byId('lecture-list').innerHTML = units.filter((u) => u.available && u.lessons.length).map((u) => `
-    <li class="menu-chapter-group">
-      <div class="menu-chapter-head">
-        <span>${u.shortLabel} · ${u.title}</span>
-        <a class="menu-quiz-mini" href="#quiz/${u.id}">Quiz →</a>
-      </div>
-      <ol class="menu-sublist">
-        ${(() => {
-          const items = [];
-          const ess = u.essentials ? MM.getLesson(u.essentials) : null;
-          if (ess) {
-            items.push(`
-              <li class="menu-is-optional">
-                <a href="#lecture/${ess.id}" data-lesson-id="${ess.id}">
-                  <span class="menu-index is-opt">L0</span>
-                  <span class="menu-main">
-                    <span class="menu-title">${ess.shortTitle}</span>
-                    <span class="menu-date">Lecture 0 · Optional warm-up</span>
-                  </span>
-                  <span class="menu-status">Optional</span>
-                </a>
-              </li>`);
-          }
-          for (const id of u.lessons) {
-            const l = MM.getLesson(id);
-            if (!l) continue;
-            items.push(`
-              <li>
-                <a href="#lecture/${l.id}" data-lesson-id="${l.id}">
-                  <span class="menu-index">${l.section}</span>
-                  <span class="menu-main">
-                    <span class="menu-title">${l.shortTitle}</span>
-                    <span class="menu-date">Lecture ${l.lectureNum}</span>
-                  </span>
-                  <span class="menu-status">§${l.section}</span>
-                </a>
-              </li>`);
-          }
-          return items.join('');
-        })()}
-      </ol>
-    </li>
-  `).join('');
+  // Populate Lectures Menu for the active course
+  rebuildLectureMenu(MM.getActiveCourse?.());
 
   byId('lecture-list').addEventListener('click', (e) => {
     if (e.target.closest('a')) byId('lecture-menu').open = false;
@@ -359,13 +407,21 @@
     else player.resumeFromReview();
   });
 
-  byId('rewind').addEventListener('click', () => player.seekRelative(-10000));
-  byId('forward').addEventListener('click', () => player.seekRelative(10000));
-  byId('mode-audio-toggle').addEventListener('click', () => player.toggleAudioSilentMode());
+  byId('rewind').addEventListener('click', (e) => { if (e.detail > 0) e.currentTarget.blur(); player.seekRelative(-10000); });
+  byId('forward').addEventListener('click', (e) => { if (e.detail > 0) e.currentTarget.blur(); player.seekRelative(10000); });
+  byId('mode-audio-toggle').addEventListener('click', (e) => { if (e.detail > 0) e.currentTarget.blur(); player.toggleAudioSilentMode(); });
 
   byId('captions-toggle').addEventListener('click', (e) => {
     const btn = e.currentTarget;
+    if (e.detail > 0) btn.blur();
     btn.setAttribute('aria-pressed', String(btn.getAttribute('aria-pressed') !== 'true'));
+    player.refreshCaptions();
+  });
+
+  byId('caption-pos-toggle')?.addEventListener('click', (e) => {
+    if (e.detail > 0) e.currentTarget.blur();
+    const cur = MM.progress.getProfileSummary().prefs.captionStyle;
+    MM.progress.updatePrefs({ captionStyle: cur === 'bottom' ? 'cursor' : 'bottom' });
     player.refreshCaptions();
   });
 
@@ -418,10 +474,11 @@
   tlTrack.addEventListener('pointermove', (e) => {
     const pt = timelinePointFromClientX(e.clientX);
     const trackRect = tlTrack.getBoundingClientRect();
-    const relX = Math.max(24, Math.min(trackRect.width - 24, e.clientX - trackRect.left));
     tlTooltip.hidden = false;
-    tlTooltip.style.left = `${relX}px`;
     tlTooltip.textContent = `${pt.label} · ${MM.formatClock(pt.globalMs)}`;
+    const halfW = Math.min(trackRect.width / 2, (tlTooltip.offsetWidth / 2) + 6);
+    const relX = Math.max(halfW, Math.min(trackRect.width - halfW, e.clientX - trackRect.left));
+    tlTooltip.style.left = `${relX}px`;
     if (scrubbing) {
       scrubTarget = pt;
       player.previewScrub(pt.clipIdx, pt.ms);
