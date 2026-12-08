@@ -21,6 +21,7 @@
   <script src="lib/assess/rng.js" defer></script>
   <script src="lib/assess/grader.js" defer></script>
   <script src="lib/assess/progress.js" defer></script>
+  <script src="lib/assess/xp-toast.js" defer></script>
   <script src="lib/assess/pause-lab.js" defer></script>
   <script src="lib/assess/you-try.js" defer></script>
   <script src="lib/assess/practice-widget.js" defer></script>
@@ -78,22 +79,27 @@
 
   <header class="topbar">
     <div class="topbar-inner">
-      <a class="brand" href="#hub" aria-label="Margin Math Course Hub">
+      <a class="brand" href="#dashboard" aria-label="Margin Math Dashboard">
         <span class="brand-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24"><path d="M5 18V5M5 18h14M7.5 14.5l4-4 3 2.5 4.5-6"/></svg>
         </span>
         <span class="brand-wordmark">Margin Math</span>
       </a>
 
-      <div class="chapter-rail" aria-label="Chapter lectures">
+      <div class="chapter-rail" id="chapter-rail" aria-label="Chapter lectures">
         <span class="chapter-rail-label" id="chapter-rail-label">Ch. 2</span>
         <div id="chapter-dots" class="chapter-dots"></div>
       </div>
 
       <div class="topbar-actions">
-        <a class="toolbar-btn" id="hub-link" href="#hub">
+        <a class="topbar-xp-pill" id="topbar-xp-pill" href="#dashboard" title="View Dashboard & XP progress">
+          <span class="xp-pill-lv" id="topbar-xp-lv">Lv. 1</span>
+          <span class="xp-pill-val" id="topbar-xp-val">0 XP</span>
+        </a>
+
+        <a class="toolbar-btn" id="hub-link" href="#course/fmp10">
           <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 13.5V8.5M9 13.5V4.5M14.5 13.5V6.5"/></svg>
-          <span>Practice &amp; Exams</span>
+          <span>Course Hub</span>
         </a>
 
         <details class="lecture-menu" id="lecture-menu">
@@ -106,7 +112,8 @@
             <ol id="lecture-list"></ol>
             <div class="menu-divider"></div>
             <div class="menu-quick-links">
-              <a href="#hub">Course Hub &amp; Progress</a>
+              <a href="#dashboard">Dashboard &amp; All Courses</a>
+              <a href="#course/fmp10">Course Hub &amp; Roadmap</a>
               <a href="#final">Cumulative Final Exam</a>
             </div>
           </nav>

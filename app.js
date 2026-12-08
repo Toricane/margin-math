@@ -118,14 +118,34 @@
       return `<a href="#lecture/${l.id}" class="chap-dot${l.optional ? ' is-optional' : ''}${done ? ' is-done' : ''}${curr ? ' is-current' : ''}" title="${MM.escapeHtml(titleText)}" aria-label="${MM.escapeHtml(titleText)}${done ? ' (completed)' : ''}"><span>${dotText}</span></a>`;
     }).join('');
 
+    const rail = byId('chapter-rail');
+    if (rail) rail.hidden = currentView === 'dashboard';
+
     const hubBtn = byId('hub-link');
-    hubBtn.classList.toggle('is-current-tab', currentView !== 'lecture');
+    const activeCourse = MM.getActiveCourse?.();
+    if (hubBtn && activeCourse) {
+      hubBtn.href = `#course/${activeCourse.id}`;
+      const span = hubBtn.querySelector('span');
+      if (span) span.textContent = activeCourse.code || 'Course Hub';
+    }
+    hubBtn.classList.toggle('is-current-tab', currentView === 'hub' || currentView === 'practice' || currentView === 'quiz' || currentView === 'exam' || currentView === 'final');
     byId('transcript-toggle').hidden = currentView !== 'lecture';
+
+    // Live XP & Level pill in topbar
+    const xpPill = byId('topbar-xp-pill');
+    if (xpPill && MM.progress?.getProfileSummary) {
+      const p = MM.progress.getProfileSummary();
+      byId('topbar-xp-lv').textContent = `Lv. ${p.level}`;
+      byId('topbar-xp-val').textContent = `${p.xp.toLocaleString()} XP${p.streak > 0 ? ` · ${p.streak}d` : ''}`;
+      xpPill.classList.toggle('is-current-tab', currentView === 'dashboard');
+      xpPill.title = `Level ${p.level} · ${p.rank} (${p.todayXp}/${p.dailyGoalXp} XP today)`;
+    }
   }
 
   function showLecture(lessonId, scrollTop = false) {
     const idx = Math.max(0, lessons.findIndex((l) => l.id === lessonId));
     const cur = lessons[idx];
+    if (cur.courseId) MM.setActiveCourse?.(cur.courseId);
     const unit = getUnitForLesson(cur);
     let next = null;
     if (unit) {
@@ -144,6 +164,16 @@
     currentView = 'lecture';
     currentLessonId = cur.id;
     currentUnitId = cur.unit ?? currentUnitId;
+
+    const course = MM.getActiveCourse?.();
+    MM.progress.recordLastActivity({
+      kind: 'lecture',
+      id: cur.id,
+      courseId: cur.courseId || 'fmp10',
+      title: `${unit ? `${unit.shortLabel} · ` : ''}${cur.optional ? 'Lecture 0' : `Lecture ${cur.lectureNum}`}: ${cur.shortTitle}`,
+      subtitle: `Continue · ${course?.code || 'FMP 10'}`,
+      href: `#lecture/${cur.id}`,
+    });
 
     byId('lecture-view').hidden = false;
     byId('assess-view').hidden = true;
@@ -189,16 +219,40 @@
     const raw = (location.hash || '').replace(/^#/, '');
     if (scrollTop && raw === 'main') return;
 
-    if (!raw || raw === 'hub' || raw === 'progress') {
-      showAssessView('hub', (m) => MM.assessRunner.renderHub(m), 'Course Hub & Progress');
+    if (!raw || raw === 'dashboard') {
+      showAssessView('dashboard', (m) => MM.assessRunner.renderDashboard(m), 'Dashboard');
+      return;
+    }
+
+    if (raw.startsWith('course/')) {
+      const cid = raw.slice('course/'.length);
+      const targetCourse = MM.getCourse?.(cid) ?? MM.getActiveCourse?.();
+      if (targetCourse) {
+        showAssessView('hub', (m) => MM.assessRunner.renderHub(m, targetCourse.id), `${targetCourse.shortTitle} · Course Hub`);
+        return;
+      }
+    }
+
+    if (raw === 'hub' || raw === 'progress') {
+      const active = MM.getActiveCourse?.();
+      showAssessView('hub', (m) => MM.assessRunner.renderHub(m, active?.id), `${active?.shortTitle || 'Course'} · Course Hub`);
       return;
     }
 
     if (raw.startsWith('practice/')) {
       const target = raw.slice('practice/'.length);
       const l = MM.getLesson(target);
+      if (l?.courseId) MM.setActiveCourse?.(l.courseId);
       if (l?.unit) currentUnitId = l.unit;
       const title = target === 'review' ? 'Review Missed Skills' : (l ? `${l.shortTitle} Problem Set` : 'Problem Set');
+      MM.progress.recordLastActivity({
+        kind: 'practice',
+        id: target,
+        courseId: l?.courseId || MM.getActiveCourse?.()?.id || 'fmp10',
+        title,
+        subtitle: `Practice · ${MM.getActiveCourse?.()?.code || 'FMP 10'}`,
+        href: `#practice/${target}`,
+      });
       showAssessView('practice', (m) => MM.assessRunner.renderProblemSet(m, target), title);
       return;
     }
@@ -208,10 +262,18 @@
       if (id.startsWith('ch')) currentUnitId = id;
       const spec = MM.course.assessments.find((a) => a.id === id && !a.planned);
       if (spec) {
+        MM.progress.recordLastActivity({
+          kind: spec.kind,
+          id: spec.id,
+          courseId: MM.getActiveCourse?.()?.id || 'fmp10',
+          title: spec.title,
+          subtitle: `${spec.badge} · ${MM.getActiveCourse?.()?.code || 'FMP 10'}`,
+          href: spec.kind === 'final' ? '#final' : `#${spec.kind}/${spec.id}`,
+        });
         showAssessView(spec.kind, (m) => MM.assessRunner.renderAssessment(m, spec), spec.title);
         return;
       }
-      showAssessView('hub', (m) => MM.assessRunner.renderHub(m), 'Practice & Progress');
+      showAssessView('hub', (m) => MM.assessRunner.renderHub(m), 'Course Hub');
       return;
     }
 
@@ -274,6 +336,7 @@
     if (e.target.closest('a')) byId('lecture-menu').open = false;
   });
 
+  MM.xpToast?.init();
   MM.progress.subscribe(() => updateNavUI());
 
   // Lecture Controls Wiring

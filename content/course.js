@@ -5,7 +5,26 @@
 // and the Cumulative Final Exam — each guaranteeing Core, Applied/Word, and Challenge coverage.
 MM.registerCourse({
   id: 'fmp10',
+  code: 'FMP 10',
+  shortTitle: 'Pre-Calculus 10',
   title: 'Foundations of Math & Pre-Calculus 10',
+  grade: 'Grade 10',
+  status: 'live',
+  accent: 'run',
+  description: 'Interactive narrated whiteboard lectures, unlimited tiered problem sets, unit quizzes, grouped midterms, and a cumulative final exam across Chapters 2–8.',
+  roadmap: [
+    { kind: 'unit', id: 'ch2' },
+    { kind: 'unit', id: 'ch3' },
+    { kind: 'unit', id: 'ch4' },
+    { kind: 'exam', id: 'group-1' },
+    { kind: 'unit', id: 'ch5' },
+    { kind: 'exam', id: 'group-2' },
+    { kind: 'unit', id: 'ch6' },
+    { kind: 'unit', id: 'ch7' },
+    { kind: 'unit', id: 'ch8' },
+    { kind: 'exam', id: 'group-3' },
+    { kind: 'exam', id: 'final' },
+  ],
   units: [
     {
       id: 'ch2',
